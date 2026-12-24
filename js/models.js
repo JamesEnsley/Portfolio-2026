@@ -523,8 +523,9 @@
     tags.forEach(g => { const at = typeof g.p === 'string' ? follow[g.p]() : g.p; [g.el, g.line, g.dot].forEach(e => { e.style.visibility = at ? '' : 'hidden'; }); if (!at) return; k3.set(...at).project(cam); const x = (k3.x + 1) / 2 * w, y = (1 - k3.y) / 2 * h, r = g.box; g.line.setAttribute('points', `${r.x},${r.y} ${r.x + Math.sign(x - r.x) * 14},${r.y} ${x},${y}`); g.dot.setAttribute('x', x - 3); g.dot.setAttribute('y', y - 3); });
     // stop drawing once nothing moves; models with coolant keep going
     const moving = Math.abs(wrapPi(want.yaw - now.yaw)) + Math.abs(want.pitch - now.pitch) + Math.abs(sliceTo - slice) > .002 || fade.value > 0 || (!still && (loops[sel] || seq || sel === 'enedym'));
-    if (seen && !document.hidden && moving) raf = requestAnimationFrame(tick);
+    if (seen && !document.hidden && !$('more').open && moving) raf = requestAnimationFrame(tick);
   };
+  $('more').addEventListener('close', () => wake());
   const wake = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
 
   // ---------- labels ----------

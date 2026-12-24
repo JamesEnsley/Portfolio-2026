@@ -6,7 +6,9 @@
   const scenes = items.map(a => a.dataset.scenes.split('|').map(s => { const [id, name, note, secs] = s.split(':'); return { id, name, note, secs: +secs }; }));
   const stage = $('stage'), photo = $('photo'), thumbs = $('thumbs'), next = $('next'), picker = document.querySelector('.picker'), bars = [...document.querySelectorAll('.lanes a')], work = $('work'), ex = document.querySelector('.explorer');
   document.documentElement.classList.add('js');
-  let at = 0, scene = 0, touring = !still, waited = 0, hover = false;
+  const more = $('more'), role = () => items[at].querySelector('section.now');
+  let at = 0, scene = 0, touring = !still, waited = 0, hover = false, reading = false, held = false; // held: one role was picked on the timeline, so stay on it
+  items.forEach(a => a.querySelector('section').classList.add('now'));
 
   const mark = (n = -1) => { // show photo n, or the model
     [...thumbs.children].forEach((b, i) => b.setAttribute('aria-pressed', i === n));
@@ -16,13 +18,13 @@
   const play = i => { // show one 3D scene
     scene = i; waited = 0; const s = scenes[at][i]; $('note').textContent = s.note;
     $('model').setAttribute('aria-label', `${items[at].dataset.label}: ${s.name}, 3D pixel model. Drag or use the arrow keys to turn it.`);
-    items[at].querySelectorAll('section').forEach((x, n) => x.classList.toggle('now', n === i)); // the role this scene belongs to
+    items[at].querySelectorAll('section').forEach((x, n) => x.classList.toggle('now', n === i)); // show only the role this scene belongs to
     bars.forEach(b => { if (b.hash === '#' + ids[at] && +b.dataset.scene === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }); // light up its timeline bar
     if (stage.classList.contains('no3d')) stage.style.backgroundImage = `url(img/model-${s.id}.png)`;
     mark(); document.dispatchEvent(new CustomEvent('part', { detail: s.id }));
   };
   const show = (id, first = 0) => {
-    at = ids.indexOf(id); const it = items[at], shots = [...it.querySelectorAll('.shots img')];
+    held = false; at = ids.indexOf(id); const it = items[at], shots = [...it.querySelectorAll('.shots img')];
     items.forEach(a => { a.classList.toggle('on', a === it); a.inert = a !== it; });
     tabs.forEach(b => { b.setAttribute('aria-pressed', b.dataset.pick === id); b.style.removeProperty('--t'); });
     work.className = it.className.replace(' on', ''); next.textContent = 'Next: ' + items[(at + 1) % ids.length].dataset.label;
@@ -46,15 +48,28 @@
   ex.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') hover = true; });
   ex.addEventListener('pointerleave', () => { hover = false; });
   setInterval(() => {
-    const top = stage.getBoundingClientRect().top; if (still || document.hidden || !photo.hidden || top > innerHeight * .8) return;
-    const n = scenes[at].length, last = scene === n - 1, reading = hover || top < 0; if (touring && last && reading && n === 1) return;
+    const top = stage.getBoundingClientRect().top; if (still || document.hidden || more.open || !photo.hidden || top > innerHeight * .8) return;
+    const n = scenes[at].length, last = scene === n - 1, busy = hover || top < 0; if (held || (n > 1 && (reading || top < 0)) || (touring && last && busy && n === 1)) return; // never swap text while it is being read
     waited += .2; if (touring) tabs.find(b => b.dataset.pick === ids[at]).style.setProperty('--t', Math.min(1, (scene + waited / scenes[at][scene].secs) / n));
     if (waited < scenes[at][scene].secs) return;
-    if (last && touring && !reading) show(ids[(at + 1) % ids.length]); else if (n > 1) play((scene + 1) % n); else waited = 0;
+    if (last && touring && !busy) show(ids[(at + 1) % ids.length]); else if (n > 1) play((scene + 1) % n); else waited = 0;
   }, 200);
 
+  const details = document.querySelector('.details');
+  details.addEventListener('pointerenter', e => { reading = e.pointerType === 'mouse'; }); details.addEventListener('pointerleave', () => { reading = false; });
+
+  // More info: a window with the longer text of the role on screen; the page behind it is blurred and paused
+  $('info').onclick = () => {
+    stop(); const s = role(), text = more.querySelector('.text'), root = document.documentElement; more.className = work.className;
+    $('more-title').textContent = s.querySelector('h4').textContent; more.querySelector('.role').textContent = items[at].querySelector('h3').textContent.trim() + ', ' + s.querySelector('.role').textContent;
+    text.innerHTML = s.querySelector('.more').innerHTML; root.style.paddingRight = innerWidth - root.clientWidth + 'px'; root.style.overflow = 'hidden'; more.showModal(); text.scrollTop = 0;
+  };
+  $('close').onclick = () => more.close();
+  more.addEventListener('click', e => { if (e.target === more) more.close(); }); // a click outside the window
+  more.addEventListener('close', () => { document.documentElement.removeAttribute('style'); waited = 0; });
+
   // links such as #battery open that item; timeline bars can also name one of its scenes
-  document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'), id = a && a.hash.slice(1); if (!ids.includes(id)) return; e.preventDefault(); choose(id, +a.dataset.scene || 0); reveal(); });
+  document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'), id = a && a.hash.slice(1); if (!ids.includes(id)) return; e.preventDefault(); choose(id, +a.dataset.scene || 0); held = 'scene' in a.dataset; reveal(); });
   addEventListener('hashchange', () => { const id = location.hash.slice(1); if (ids.includes(id)) choose(id); });
 
   // photos move on by themselves; they wait while the pointer or focus is on them, and can still be swiped

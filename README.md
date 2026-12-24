@@ -5,6 +5,7 @@ Plain HTML, CSS and JavaScript. There is no build step: open `index.html` to pre
 | To change | Edit |
 | --- | --- |
 | Any text, project or job | `index.html` (each item is an `<article>` under a comment such as `BATTERY`) |
+| The More info windows (filler text for now) | the `<div class="more">` under each `MORE INFO window` comment in `index.html` |
 | Colours and fonts | the `:root` block at the top of `css/style.css` |
 | The 3D models, animations, camera angles and labels | `js/models.js` (see `VIEWS`) |
 | The cold plate gradient (assumptions are at the top) | `js/plate.js` |
