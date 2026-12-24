@@ -27,7 +27,7 @@
     held = false; at = ids.indexOf(id); const it = items[at], shots = [...it.querySelectorAll('.shots img')];
     items.forEach(a => { a.classList.toggle('on', a === it); a.inert = a !== it; });
     tabs.forEach(b => { b.setAttribute('aria-pressed', b.dataset.pick === id); b.style.removeProperty('--t'); });
-    work.className = it.className.replace(' on', ''); next.textContent = 'Next: ' + items[(at + 1) % ids.length].dataset.label;
+    work.className = it.className.replace(' on', ''); $('info').hidden = !it.querySelector('.more'); next.textContent = 'Next: ' + items[(at + 1) % ids.length].dataset.label;
     thumbs.replaceChildren(...shots.map((img, i) => {
       const b = document.createElement('button'), pic = document.createElement('img'); b.type = 'button'; pic.src = img.getAttribute('src'); pic.alt = ''; b.append(pic); b.setAttribute('aria-label', 'Photo: ' + img.alt);
       b.onclick = () => { stop(); mark(b.getAttribute('aria-pressed') === 'true' ? -1 : i); }; return b;
@@ -58,15 +58,21 @@
   const details = document.querySelector('.details');
   details.addEventListener('pointerenter', e => { reading = e.pointerType === 'mouse'; }); details.addEventListener('pointerleave', () => { reading = false; });
 
-  // More info: a window with the longer text of the role on screen; the page behind it is blurred and paused
+  // More info: a window with the longer write-up of a project; the page behind it is blurred and paused
+  const text = more.querySelector('.text'), root = document.documentElement;
   $('info').onclick = () => {
-    stop(); const s = role(), text = more.querySelector('.text'), root = document.documentElement; more.className = work.className;
+    stop(); const s = role(); more.className = work.className;
     $('more-title').textContent = s.querySelector('h4').textContent; more.querySelector('.role').textContent = items[at].querySelector('h3').textContent.trim() + ', ' + s.querySelector('.role').textContent;
-    text.innerHTML = s.querySelector('.more').innerHTML; root.style.paddingRight = innerWidth - root.clientWidth + 'px'; root.style.overflow = 'hidden'; more.showModal(); text.scrollTop = 0;
+    text.innerHTML = items[at].querySelector('.more').innerHTML; root.style.paddingRight = innerWidth - root.clientWidth + 'px'; root.style.overflow = 'hidden';
+    const b = $('info').getBoundingClientRect(); more.showModal(); text.scrollTop = 0;
+    // it grows out of the button
+    more.style.setProperty('--x', b.x + b.width / 2 - innerWidth / 2 + 'px'); more.style.setProperty('--y', b.y + b.height / 2 - innerHeight / 2 + 'px');
   };
-  $('close').onclick = () => more.close();
-  more.addEventListener('click', e => { if (e.target === more) more.close(); }); // a click outside the window
-  more.addEventListener('close', () => { document.documentElement.removeAttribute('style'); waited = 0; });
+  const shut = async () => { if (more.classList.contains('closing')) return; more.classList.add('closing'); await Promise.allSettled(more.getAnimations().map(a => a.finished)); more.close(); };
+  $('close').onclick = shut;
+  more.addEventListener('cancel', e => { e.preventDefault(); shut(); }); // Esc
+  more.addEventListener('click', e => { if (e.target === more) shut(); }); // a click outside the window
+  more.addEventListener('close', () => { more.classList.remove('closing'); root.removeAttribute('style'); waited = 0; });
 
   // links such as #battery open that item; timeline bars can also name one of its scenes
   document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'), id = a && a.hash.slice(1); if (!ids.includes(id)) return; e.preventDefault(); choose(id, +a.dataset.scene || 0); held = 'scene' in a.dataset; reveal(); });
