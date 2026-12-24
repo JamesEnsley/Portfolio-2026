@@ -1,0 +1,70 @@
+// One selector drives everything: the 3D scenes (models.js), the photos and the details beside them.
+(() => {
+  const $ = id => document.getElementById(id), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const items = [...document.querySelectorAll('.details article')], ids = items.map(a => a.id), tabs = [...document.querySelectorAll('[data-pick]')];
+  // each article lists its scenes as "id:name:note:seconds", separated by |
+  const scenes = items.map(a => a.dataset.scenes.split('|').map(s => { const [id, name, note, secs] = s.split(':'); return { id, name, note, secs: +secs }; }));
+  const stage = $('stage'), photo = $('photo'), thumbs = $('thumbs'), next = $('next'), picker = document.querySelector('.picker'), bars = [...document.querySelectorAll('.lanes a')], work = $('work'), ex = document.querySelector('.explorer');
+  document.documentElement.classList.add('js');
+  let at = 0, scene = 0, touring = !still, waited = 0, hover = false;
+
+  const mark = (n = -1) => { // show photo n, or the model
+    [...thumbs.children].forEach((b, i) => b.setAttribute('aria-pressed', i === n));
+    const a = items[at].querySelectorAll('.shots a')[n]; photo.hidden = !a; stage.classList.toggle('photo', !!a);
+    if (a) { const img = a.querySelector('img'); photo.className = a.className; photo.querySelector('a').href = a.href; photo.querySelector('img').src = a.href; photo.querySelector('img').alt = img.alt; photo.querySelector('figcaption').textContent = img.alt; }
+  };
+  const play = i => { // show one 3D scene
+    scene = i; waited = 0; const s = scenes[at][i]; $('note').textContent = s.note;
+    $('model').setAttribute('aria-label', `${items[at].dataset.label}: ${s.name}, 3D pixel model. Drag or use the arrow keys to turn it.`);
+    items[at].querySelectorAll('section').forEach((x, n) => x.classList.toggle('now', n === i)); // the role this scene belongs to
+    bars.forEach(b => { if (b.hash === '#' + ids[at] && +b.dataset.scene === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }); // light up its timeline bar
+    if (stage.classList.contains('no3d')) stage.style.backgroundImage = `url(img/model-${s.id}.png)`;
+    mark(); document.dispatchEvent(new CustomEvent('part', { detail: s.id }));
+  };
+  const show = (id, first = 0) => {
+    at = ids.indexOf(id); const it = items[at], shots = [...it.querySelectorAll('.shots img')];
+    items.forEach(a => { a.classList.toggle('on', a === it); a.inert = a !== it; });
+    tabs.forEach(b => { b.setAttribute('aria-pressed', b.dataset.pick === id); b.style.removeProperty('--t'); });
+    work.className = it.className.replace(' on', ''); next.textContent = 'Next: ' + items[(at + 1) % ids.length].dataset.label;
+    thumbs.replaceChildren(...shots.map((img, i) => {
+      const b = document.createElement('button'), pic = document.createElement('img'); b.type = 'button'; pic.src = img.getAttribute('src'); pic.alt = ''; b.append(pic); b.setAttribute('aria-label', 'Photo: ' + img.alt);
+      b.onclick = () => { stop(); mark(b.getAttribute('aria-pressed') === 'true' ? -1 : i); }; return b;
+    })); thumbs.hidden = !shots.length;
+    play(first);
+  };
+  const stop = () => { touring = false; tabs.forEach(b => b.style.removeProperty('--t')); };
+  const choose = (id, first) => { stop(); show(id, first); history.replaceState(null, '', '#' + id); };
+  // bring the whole explorer on screen if part of it is cut off
+  const reveal = () => { const r = ex.getBoundingClientRect(); if (r.bottom <= innerHeight && r.top >= 0) return; (r.bottom - work.getBoundingClientRect().top < innerHeight - 8 ? work : picker).scrollIntoView(); }; // the whole section if it fits, otherwise from the tabs down
+
+  tabs.forEach(b => { b.onclick = () => { choose(b.dataset.pick); reveal(); }; });
+  $('back').onclick = () => { mark(); $('model').focus(); };
+  next.onclick = () => { choose(ids[(at + 1) % ids.length]); reveal(); };
+  document.addEventListener('touched', () => { stop(); waited = Math.min(waited, 0) - .5; waited = Math.max(waited, -8); }); // handling the model delays the next scene
+
+  // Until someone picks something, step through every item. An item with several scenes keeps switching between them.
+  ex.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') hover = true; });
+  ex.addEventListener('pointerleave', () => { hover = false; });
+  setInterval(() => {
+    const top = stage.getBoundingClientRect().top; if (still || document.hidden || !photo.hidden || top > innerHeight * .8) return;
+    const n = scenes[at].length, last = scene === n - 1, reading = hover || top < 0; if (touring && last && reading && n === 1) return;
+    waited += .2; if (touring) tabs.find(b => b.dataset.pick === ids[at]).style.setProperty('--t', Math.min(1, (scene + waited / scenes[at][scene].secs) / n));
+    if (waited < scenes[at][scene].secs) return;
+    if (last && touring && !reading) show(ids[(at + 1) % ids.length]); else if (n > 1) play((scene + 1) % n); else waited = 0;
+  }, 200);
+
+  // links such as #battery open that item; timeline bars can also name one of its scenes
+  document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'), id = a && a.hash.slice(1); if (!ids.includes(id)) return; e.preventDefault(); choose(id, +a.dataset.scene || 0); reveal(); });
+  addEventListener('hashchange', () => { const id = location.hash.slice(1); if (ids.includes(id)) choose(id); });
+
+  // photos move on by themselves; they wait while the pointer or focus is on them, and can still be swiped
+  const slides = document.querySelector('.slides'); let resting = false;
+  const turn = d => { const n = slides.children.length, i = Math.round(slides.scrollLeft / slides.clientWidth); slides.scrollTo({ left: ((i + d + n) % n) * slides.clientWidth, behavior: still ? 'auto' : 'smooth' }); };
+  ['pointerenter', 'focus'].forEach(n => slides.addEventListener(n, () => { resting = true; })); ['pointerleave', 'blur'].forEach(n => slides.addEventListener(n, () => { resting = false; }));
+  slides.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); turn(d); } });
+  if (!still) setInterval(() => { if (!resting && !document.hidden) turn(1); }, 4000);
+
+  const id = location.hash.slice(1), linked = ids.includes(id);
+  if (linked) stop(); show(linked ? id : ids[0]);
+  if (linked) addEventListener('load', () => setTimeout(() => reveal(), 60)); // after the browser's own jump
+})();
