@@ -12,6 +12,8 @@ html{scroll-behavior:smooth;scroll-padding-top:4px}
 body{margin:0;background:var(--night);color:var(--ink);font:17px/1.6 var(--body);overflow-x:clip}
 /* pixel night backdrop, 4 screen pixels to one image pixel */
 body::before{content:"";position:fixed;z-index:-1;inset:0 0 auto;height:100vh;height:100lvh;background:#080a1e url(../img/backdrop.png) 50% 100%/1920px auto repeat-x;image-rendering:pixelated}
+/* planets peek out from behind the photo and the project panel; there is no room for them on small screens */
+@media(min-width:1240px){body::before{background:url(../img/planet-ring.png) calc(50% - 650px) 590px/240px auto no-repeat,url(../img/planet-big.png) calc(50% + 632px) 170px/216px auto no-repeat,#080a1e url(../img/backdrop.png) 50% 100%/1920px auto repeat-x}}
 h1,h2,h3,h4,p,ul,dl,dd,figure{margin:0}ul{padding:0;list-style:none}
 h1,h2,h3{font-family:var(--head);line-height:1;font-weight:400;text-wrap:balance}
 h2{font-size:clamp(44px,6vw,64px)}
@@ -29,7 +31,7 @@ a{color:var(--cyan)}img{display:block;max-width:100%;height:auto}
 
 
 /* intro */
-.hero{padding:28px 0 48px}
+.hero{padding:28px 0 230px}
 h1{font-family:var(--title);font-size:clamp(42px,4.4vw,54px);font-weight:700;line-height:.95}
 .links{display:flex;flex-wrap:wrap;gap:10px}
 
@@ -130,7 +132,9 @@ section{scroll-margin-top:8px}
 .about p{margin-top:10px;font-size:17px;line-height:1.5;max-width:66ch}.about .links{margin-top:16px}.about b{font-weight:600;color:#fff}
 .slider{position:relative}.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;background:var(--deep)}.slides::-webkit-scrollbar{display:none}
 .slides img{flex:0 0 100%;width:100%;height:250px;object-fit:cover;scroll-snap-align:start}
-.title{font-size:46px;margin:0 var(--px) 10px}.timeline{margin:20px var(--px) 0}
+.title{position:relative;font-size:46px;margin:0 var(--px) 10px}
+.title::after{content:"";position:absolute;right:0;bottom:-2px;width:min(352px,100% - 200px);height:60px;background:url(../img/title-sky.png) 100% 100%/352px 60px no-repeat;image-rendering:pixelated}
+.timeline{margin:20px var(--px) 0}
 .lanes{display:grid;grid-template-columns:repeat(86,minmax(0,1fr));grid-template-rows:auto auto 20px;gap:4px 0}
 .lanes a,.lanes .grad{position:relative;z-index:1;container-type:inline-size;min-width:0;height:36px;margin:0 3px 0 0;padding:0 7px;overflow:hidden;text-decoration:none;color:var(--deep);background:var(--on)}
 .lanes a{display:flex;align-items:center;gap:8px}.lanes a[data-stack]{justify-content:center}.lanes a:hover{filter:brightness(1.18)}
