@@ -6,6 +6,7 @@
   const scenes = items.map(a => a.dataset.scenes.split('|').map(s => { const [id, name, note, secs] = s.split(':'); return { id, name, note, secs: +secs }; }));
   const stage = $('stage'), photo = $('photo'), thumbs = $('thumbs'), next = $('next'), picker = document.querySelector('.picker'), bars = [...document.querySelectorAll('.lanes a')], work = $('work'), ex = document.querySelector('.explorer');
   document.documentElement.classList.add('js');
+  let loading = true;
   const more = $('more'), role = () => items[at].querySelector('section.now');
   let at = 0, scene = 0, touring = !still, waited = 0, hover = false, reading = false, held = false; // held: one role was picked on the timeline, so stay on it
   items.forEach(a => a.querySelector('section').classList.add('now'));
@@ -48,7 +49,7 @@
   ex.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') hover = true; });
   ex.addEventListener('pointerleave', () => { hover = false; });
   setInterval(() => {
-    const top = stage.getBoundingClientRect().top; if (still || document.hidden || more.open || !photo.hidden || top > innerHeight * .8) return;
+    const top = stage.getBoundingClientRect().top; if (still || loading || document.hidden || more.open || !photo.hidden || top > innerHeight * .8) return;
     const n = scenes[at].length, last = scene === n - 1, busy = hover || top < 0; if (held || (n > 1 && (reading || top < 0)) || (touring && last && busy && n === 1)) return; // never swap text while it is being read
     waited += .2; if (touring) tabs.find(b => b.dataset.pick === ids[at]).style.setProperty('--t', Math.min(1, (scene + waited / scenes[at][scene].secs) / n));
     if (waited < scenes[at][scene].secs) return;
@@ -87,5 +88,17 @@
 
   const id = location.hash.slice(1), linked = ids.includes(id);
   if (linked) stop(); show(linked ? id : ids[0]);
-  if (linked) addEventListener('load', () => setTimeout(() => reveal(), 60)); // after the browser's own jump
+  if (linked) { const jump = () => setTimeout(reveal, 60); if (document.readyState === 'complete') jump(); else addEventListener('load', jump); } // after the browser's own jump
+
+  // Load the 3D code with a progress bar. The description appears together with the first frame of the model.
+  const FILES = [['js/vendor/three.min.js', 501518], ['js/plate.js', 2414], ['js/models.js', 67738]], all = FILES.reduce((t, f) => t + f[1], 0), loader = $('loader'); // sizes in bytes only set the pace of the bar
+  let got = 0; const bar = p => { p = Math.min(1, p); loader.style.setProperty('--p', Math.round(p * 16) / 16); loader.setAttribute('aria-valuenow', Math.round(p * 100)); };
+  const done = () => { if (!loading) return; bar(1); loading = false; waited = 0; document.documentElement.classList.remove('loading'); };
+  const download = async ([url]) => { try { const body = (await fetch(url)).body.getReader(); for (let c; !(c = await body.read()).done;) bar((got += c.value.length) / all * .85); } catch { /* the script tag below fetches it instead */ } };
+  const run = ([url]) => new Promise((ok, bad) => { const s = document.createElement('script'); s.src = url; s.onload = ok; s.onerror = bad; document.head.append(s); });
+  (async () => {
+    bar(0); document.addEventListener('drawn', done, { once: true });
+    try { await Promise.all(FILES.map(download)); for (const [i, f] of FILES.entries()) { await run(f); bar(.85 + .05 * (i + 1)); } } catch { stage.classList.add('no3d'); }
+    play(scene); if (stage.classList.contains('no3d')) done(); // no 3D here: show the still picture and the text
+  })();
 })();

@@ -101,7 +101,7 @@
   // convex outline (anticlockwise) running from z0 to z1
   const slab = (pts, z0, z1) => { const v = []; for (let i = 1; i + 1 < pts.length; i++) { const [a, b, c] = [pts[0], pts[i], pts[i + 1]]; v.push(...a, z1, ...b, z1, ...c, z1, ...a, z0, ...c, z0, ...b, z0); } pts.forEach((a, i) => { const b = pts[(i + 1) % pts.length]; v.push(...a, z0, ...b, z0, ...b, z1, ...a, z0, ...b, z1, ...a, z1); }); return solid(v); };
   // open ring along x
-  const ring = (x, w, r0, r1, m, to) => { const n = 24, v = [], P = (r, a, xx) => [xx, Math.cos(a) * r, Math.sin(a) * r], Q = (a, b, c, d) => v.push(...a, ...b, ...c, ...a, ...c, ...d); for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, b = (i + 1) / n * Math.PI * 2, l = x - w / 2, k = x + w / 2; Q(P(r1, a, l), P(r1, a, k), P(r1, b, k), P(r1, b, l)); Q(P(r0, a, k), P(r0, a, l), P(r0, b, l), P(r0, b, k)); Q(P(r0, a, l), P(r1, a, l), P(r1, b, l), P(r0, b, l)); Q(P(r1, a, k), P(r0, a, k), P(r0, b, k), P(r1, b, k)); } return add(solid(v), m, 0, 0, 0, to); };
+  const ring = (x, w, r0, r1, m, to) => { const n = 24, v = [], P = (r, a, xx) => [xx, Math.cos(a) * r, Math.sin(a) * r], Q = (a, b, c, d) => v.push(...a, ...c, ...b, ...a, ...d, ...c); for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, b = (i + 1) / n * Math.PI * 2, l = x - w / 2, k = x + w / 2; Q(P(r1, a, l), P(r1, a, k), P(r1, b, k), P(r1, b, l)); Q(P(r0, a, k), P(r0, a, l), P(r0, b, l), P(r0, b, k)); Q(P(r0, a, l), P(r1, a, l), P(r1, b, l), P(r0, b, l)); Q(P(r1, a, k), P(r0, a, k), P(r0, b, k), P(r1, b, k)); } return add(solid(v), m, 0, 0, 0, to); };
   const at = (to, x, y, z) => { const k = new T.Group(); k.position.set(x, y, z); to.add(k); return k; };
   const E = (t, a, b) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x); }; // smooth step from a to b
   const many = (g, m, list, to) => { const o = new T.InstancedMesh(g, m, list.length), k = new T.Matrix4(); list.forEach((p, i) => o.setMatrixAt(i, k.makeTranslation(...p))); o.frustumCulled = false; to.add(o); return o; };
@@ -475,9 +475,9 @@
     harness: { at: [.9, 2.3, 0], yaw: .85, pitch: .6, dist: 39, tags: [['Rear right', [-5.4, 4.1, 2.4], 3, 80], ['Rear left', [-8.2, 4, -2.4], 3, 8], ['Front left', [7, 1.7, -1.6], 97, 8], ['Front right', [6.4, 1.6, 1.75], 97, 80]] },
     findie: { at: [0, 3.9, 1.5], yaw: .34, pitch: .3, dist: 24, slice: [7.6, -3, .41], tags: [['Tooth bars', 'bar', 3, 8], ['Offset strip die', [-4.4, 1.5, 3.25], 3, 80], ['Punch plate', 'punch', 97, 8], ['Copper foil', 'foil', 97, 80]] },
     thermal: { at: [.3, -.1, -.4], yaw: .42, pitch: .46, dist: 19, tags: [['Plastic coolant manifold', [-2.6, 1.2, -1.2], 3, 8], ['Compressor', [-2.2, -.2, 2.1], 3, 80], ['Valve actuators', [2.5, 1.7, -2.3], 97, 8], ['Coolant ports', [4.9, -.3, -1.4], 97, 80]] },
-    enedym: { at: [-.9, .1, 0], yaw: .5, pitch: .62, dist: 29.5, slice: [3.2, -2.4, .294], tags: [['Radiator', [-8.6, 1.6, .6], 3, 8], ['Coolant along the battery', [-5, .5, 2.7], 3, 80], ['HV distribution box', [-2.8, 2.2, -.4], 97, 8], ['Motors and inverters', [5, .6, 1.5], 97, 80]] },
+    enedym: { at: [-.9, .1, 0], yaw: .5, pitch: .62, dist: 29.5, tags: [['Radiator', [-8.6, 1.6, .6], 3, 8], ['Coolant along the battery', [-5, .5, 2.7], 3, 80], ['HV distribution box', [-2.8, 2.2, -.4], 97, 8], ['Motors and inverters', [5, .6, 1.5], 97, 80]] },
     tesla: { at: [0, 3.1, 0], yaw: .6, pitch: .3, dist: 30, tags: [] },
-    engine: { at: [1.35, 0, 0], yaw: -.36, pitch: .24, dist: 23, heat: 1, slice: [3, -1.5, .667], tags: [['DMD waterblock', [-1.2, 2.75, 0], 3, 8], ['Junction, hottest', [-3.1, -.35, 0], 3, 80], ['Lens glass', [3.9, 1.1, 0], 97, 8], ['Glass prism', [-.35, -.2, 0], 97, 80]] }
+    engine: { at: [1.35, 0, 0], yaw: -.36, pitch: .24, dist: 23, heat: 1, tags: [['DMD waterblock', [-1.2, 2.75, 0], 3, 8], ['Junction, hottest', [-3.1, -.35, 0], 3, 80], ['Projection lens', [3.9, 1.6, 0], 97, 8], ['Glass prism', [-.35, -.2, 0], 97, 80]] }
   };
   // several scenes joined into one continuous animation: [scene, seconds, what the camera closes in on before the next one]
   const SEQ = {
@@ -485,7 +485,7 @@
     v2: [['findie', 14.6, { at: [0, 4, 1], dist: 8 }], ['v2geo', 9.4, { at: [-3.95, 1, -4.1], dist: 12 }], ['v2plate', 20, { at: [0, 0, 0], dist: 14 }]]
   };
   let seq = null, phase = 0, phaseT = 0, heldUntil = 0, closing = 0;
-  let drag = null, sel = null, last = 0, seen = true, raf = 0, side = 1, slice = 0, sliceTo = 0;
+  let shown = false, drag = null, sel = null, last = 0, seen = true, raf = 0, side = 1, slice = 0, sliceTo = 0;
   const now = { at: V(0, 0, 0), yaw: 0, pitch: 0, dist: 20 }, want = { yaw: 0, pitch: 0 };
   const follow = { bar: () => [-1, 3.4 + (spots.bar ? spots.bar() : 0), 3], punch: () => [3.8, spots.punch(), 3.3], foil: () => [4.6, spots.foil(), 3.3], ...spots.v2, ...spots.geo }; // a label is hidden while its function returns null
   // labels that move with an animation
@@ -518,6 +518,7 @@
     if (loops[sel] || sel === 'inverter') { const text = loops[sel] ? loops[sel](time.value, still ? 0 : dt) : 'Full inverter, cut open'; if (stateBox.textContent !== text) stateBox.textContent = text; }
     post.uniforms.th.value = now.dist * .012; post.uniforms.ink.value = sel === 'harness' ? .15 : sel === 'tesla' ? 0 : { engine: .5, findie: .55, v2geo: .35, v2plate: .6, enedym: .6 }[sel] ?? 1;
     gl.setRenderTarget(rt); gl.render(scene, cam); gl.setRenderTarget(null); gl.render(flat, ortho);
+    if (!shown) { shown = true; document.dispatchEvent(new Event('drawn')); } // main.js hides the loading bar
     $('compare').classList.toggle('on', sel === 'v2plate' && spots.compare());
     const w = stage.clientWidth, h = stage.clientHeight;
     tags.forEach(g => { const at = typeof g.p === 'string' ? follow[g.p]() : g.p; [g.el, g.line, g.dot].forEach(e => { e.style.visibility = at ? '' : 'hidden'; }); if (!at) return; k3.set(...at).project(cam); const x = (k3.x + 1) / 2 * w, y = (1 - k3.y) / 2 * h, r = g.box; g.line.setAttribute('points', `${r.x},${r.y} ${r.x + Math.sign(x - r.x) * 14},${r.y} ${x},${y}`); g.dot.setAttribute('x', x - 3); g.dot.setAttribute('y', y - 3); });

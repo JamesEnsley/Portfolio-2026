@@ -16,4 +16,6 @@ To add a photo, copy an `<a><img></a>` line inside that item's `shots` block. Th
 
 The 3D scene uses three.js (MIT License), bundled in `js/vendor`. Browsers without WebGL show the `img/model-*.png` stills instead.
 
+Icons: Pixelarticons (MIT License).
+
 Fonts: Pixelify Sans, Jersey 15 and Chakra Petch, all under the SIL Open Font License.
