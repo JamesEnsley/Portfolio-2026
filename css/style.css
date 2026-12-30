@@ -64,11 +64,12 @@ h1{font-family:var(--title);font-size:clamp(42px,4.4vw,54px);font-weight:700;lin
 #photo img{width:100%;height:100%;object-fit:contain}
 #back{position:absolute;z-index:1;left:12px;top:12px;min-height:40px;background:var(--on);color:var(--deep);box-shadow:none}
 #photo figcaption{padding:10px 14px;font-size:15px;line-height:1.4;color:var(--ink);min-height:0}
-/* loading: a bar where the model will be; the description waits for it */
-#loader{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;font:400 24px/1 var(--head)}
-.loading #loader{display:flex;animation:fade .2s .15s backwards}
-#loader b{display:block;width:264px;height:28px;padding:var(--px);box-shadow:inset 0 0 0 var(--px) var(--line-lo);background:var(--deep)}
-#loader i{display:block;height:100%;width:calc(var(--p,0)*100%);background:repeating-linear-gradient(90deg,var(--on) 0 calc(var(--px)*3),var(--deep) 0 calc(var(--px)*4));box-shadow:inset 0 3px 0 var(--deep),inset 0 -3px 0 var(--deep)}
+/* loading: a full screen until fonts and the first model are ready (.booting). If that takes too long the page shows, and the bar moves to where the model will be (.loading) */
+.loader{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px;color:var(--ink)}
+#boot{position:fixed;z-index:5;--on:var(--cyan)}.booting #boot,.loading:not(.booting) #loader{display:flex;animation:fade .2s .15s backwards}
+.booting{overflow:hidden}main{transition:opacity .35s}.booting main{opacity:0;visibility:hidden}.booting main *{visibility:hidden!important}
+.loader b{display:block;width:264px;height:28px;padding:var(--px);box-shadow:inset 0 0 0 var(--px) var(--line-lo);background:var(--deep)}
+.loader i{display:block;height:100%;width:calc(var(--p,0)*100%);background:repeating-linear-gradient(90deg,var(--on) 0 calc(var(--px)*3),var(--deep) 0 calc(var(--px)*4));box-shadow:inset 0 3px 0 var(--deep),inset 0 -3px 0 var(--deep)}
 .loading :is(.details,.foot,.strip,#tags,#thumbs){visibility:hidden!important}.loading .details *{visibility:hidden!important}
 .details,.foot{transition:opacity .35s}.loading :is(.details,.foot){opacity:0}
 [hidden]{display:none!important}

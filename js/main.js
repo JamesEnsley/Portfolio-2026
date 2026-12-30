@@ -60,7 +60,7 @@
   details.addEventListener('pointerenter', e => { reading = e.pointerType === 'mouse'; }); details.addEventListener('pointerleave', () => { reading = false; });
 
   // More info: a window with the longer write-up of a project; the page behind it is blurred and paused
-  const text = more.querySelector('.text'), root = document.documentElement;
+  const text = more.querySelector('.text');
   $('info').onclick = () => {
     stop(); const s = role(); more.className = work.className;
     $('more-title').textContent = s.querySelector('h4').textContent; more.querySelector('.role').textContent = items[at].querySelector('h3').textContent.trim() + ', ' + s.querySelector('.role').textContent;
@@ -84,21 +84,23 @@
   const turn = d => { const n = slides.children.length, i = Math.round(slides.scrollLeft / slides.clientWidth); slides.scrollTo({ left: ((i + d + n) % n) * slides.clientWidth, behavior: still ? 'auto' : 'smooth' }); };
   ['pointerenter', 'focus'].forEach(n => slides.addEventListener(n, () => { resting = true; })); ['pointerleave', 'blur'].forEach(n => slides.addEventListener(n, () => { resting = false; }));
   slides.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); turn(d); } });
-  if (!still) setInterval(() => { if (!resting && !document.hidden) turn(1); }, 4000);
+  if (!still) setInterval(() => { if (!resting && !document.hidden && !document.documentElement.classList.contains('booting')) turn(1); }, 4000);
 
   const id = location.hash.slice(1), linked = ids.includes(id);
   if (linked) stop(); show(linked ? id : ids[0]);
   if (linked) { const jump = () => setTimeout(reveal, 60); if (document.readyState === 'complete') jump(); else addEventListener('load', jump); } // after the browser's own jump
 
-  // Load the 3D code with a progress bar. The description appears together with the first frame of the model.
-  const FILES = [['js/vendor/three.min.js', 501518], ['js/plate.js', 2414], ['js/models.js', 67738]], all = FILES.reduce((t, f) => t + f[1], 0), loader = $('loader'); // sizes in bytes only set the pace of the bar
-  let got = 0; const bar = p => { p = Math.min(1, p); loader.style.setProperty('--p', Math.round(p * 16) / 16); loader.setAttribute('aria-valuenow', Math.round(p * 100)); };
-  const done = () => { if (!loading) return; bar(1); loading = false; waited = 0; document.documentElement.classList.remove('loading'); };
-  const download = async ([url]) => { try { const body = (await fetch(url)).body.getReader(); for (let c; !(c = await body.read()).done;) bar((got += c.value.length) / all * .85); } catch { /* the script tag below fetches it instead */ } };
+  // Loading screen: the page appears once the fonts are in and the first 3D frame is drawn
+  const FILES = [['js/vendor/three.min.js', 501518], ['js/plate.js', 2414], ['js/models.js', 67738]], FONTS = ['400 20px Jersey', '700 20px Pixelify', '400 20px Chakra', '600 20px Chakra']; // sizes in bytes only set the pace of the bar
+  const all = FILES.reduce((t, f) => t + f[1], 0) + FONTS.length * 11000, root = document.documentElement, wait = ms => new Promise(ok => setTimeout(ok, ms)); let got = 0;
+  const bar = p => { p = Math.min(1, p); root.style.setProperty('--p', Math.round(p * 16) / 16); document.querySelectorAll('.loader').forEach(l => l.setAttribute('aria-valuenow', Math.round(p * 100))); }, add = n => bar((got += n) / all * .85);
+  const download = async ([url]) => { try { const body = (await fetch(url)).body.getReader(); for (let c; !(c = await body.read()).done;) add(c.value.length); } catch { /* the script tag below fetches it instead */ } };
   const run = ([url]) => new Promise((ok, bad) => { const s = document.createElement('script'); s.src = url; s.onload = ok; s.onerror = bad; document.head.append(s); });
   (async () => {
-    bar(0); document.addEventListener('drawn', done, { once: true });
-    try { await Promise.all(FILES.map(download)); for (const [i, f] of FILES.entries()) { await run(f); bar(.85 + .05 * (i + 1)); } } catch { stage.classList.add('no3d'); }
-    play(scene); if (stage.classList.contains('no3d')) done(); // no 3D here: show the still picture and the text
+    bar(0); const drawn = new Promise(ok => document.addEventListener('drawn', ok, { once: true }));
+    const fonts = Promise.race([Promise.all(FONTS.map(f => document.fonts.load(f).then(() => add(11000), () => {}))), wait(8000)]); // a missing font must not block the page
+    try { await Promise.all(FILES.map(download)); for (const [i, f] of FILES.entries()) { await run(f); bar(.85 + .03 * (i + 1)); } } catch { stage.classList.add('no3d'); }
+    await fonts; play(scene); if (!stage.classList.contains('no3d')) await drawn; // no 3D here: a still picture stands in
+    bar(1); loading = false; waited = 0; if (linked && root.classList.contains('booting')) reveal(); root.classList.remove('loading', 'booting');
   })();
 })();
