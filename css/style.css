@@ -123,7 +123,7 @@ section{scroll-margin-top:8px}
 #more h4{font:400 30px/1.1 var(--head);margin:22px 0 6px}#more .text p{max-width:75ch}#more .text p+p{margin-top:10px}
 .pics{display:grid;gap:16px;margin:16px 0}.pics.pair{grid-template-columns:1fr 1fr}
 .side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
-#more .slot,#more figure img{width:100%;aspect-ratio:4/3;object-fit:cover}#more .wide :is(.slot,img){aspect-ratio:16/9}
+#more .slot,#more figure img{width:100%;aspect-ratio:4/3;object-fit:cover}#more .wide :is(.slot,img){aspect-ratio:16/9}#more figure img{display:block;height:auto;background:#fff}#more img.whole{aspect-ratio:auto;object-fit:contain}.pics{align-items:start}
 .slot{display:grid;place-items:center;background:var(--deep);border:var(--px) dashed var(--line-lo);color:var(--dim);font:400 24px var(--head)}
 #more:has(.wip){height:fit-content;width:min(620px,100% - 32px)}#more .wip{margin:44px 0 24px;text-align:center;font:400 40px/1.1 var(--head);max-width:none}
 #more figcaption{margin-top:6px;font-size:15px;line-height:1.4;color:var(--dim)}

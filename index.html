@@ -130,46 +130,55 @@
             <li>Compared cold plates in ANSYS Fluent, checking mesh independence.</li>
             <li>Developed a reduced-order MATLAB model to rank what drives junction temperature.</li>
             <li>Sized O-ring grooves for compression, gland fill and tolerance.</li>
-            <li>Planned a resistor-array test to check a prototype against the models.</li>
+            <li>Ran thermal testing on a prototype to make data-driven design decisions before proceeding to the final design.</li>
           </ul>
           <p class="tools"><b>Tools:</b> ANSYS Fluent, MATLAB, IPOSIM, SolidWorks</p></section></div>
           <!-- MORE INFO window: Inverter V1 -->
           <div class="more" hidden>
             <section>
               <h4>Overview</h4>
-              <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
-              <div class="pics wide"><figure><div class="slot">Image</div><figcaption>Caption</figcaption></figure></div>
-              <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
-            </section>
-            <section>
-              <h4>Design</h4>
-              <p>Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.</p>
-              <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
-              <div class="pics pair"><figure><div class="slot">Image</div><figcaption>Caption</figcaption></figure><figure><div class="slot">Image</div><figcaption>Caption</figcaption></figure></div>
-              <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
-            </section>
-            <section>
-              <h4>Testing</h4>
               <div class="side"><div>
-              <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
-              <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
-              </div><figure><div class="slot">Image</div><figcaption>Caption</figcaption></figure></div>
+                <p>For my capstone, I worked on the cold plate and enclosure of a fully custom inverter for MAC Formula Electric.</p>
+                <p>The cold plate has to keep the IGBT junctions below their temperature limit at a set coolant flow rate and inlet temperature, without adding much pressure drop or mass. It also has to be practical to machine and seal.</p>
+              </div><figure><img src="img/inverter-built.webp" width="600" height="800" loading="lazy" alt="Assembled inverter with its lid off" class=whole><figcaption>The assembled inverter with its lid off: IGBT modules, current sensors, capacitor boards and the HV distribution board.</figcaption></figure></div>
             </section>
             <section>
-              <h4>Results</h4>
-              <p>Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.</p>
-              <div class="pics wide"><figure><div class="slot">Image</div><figcaption>Caption</figcaption></figure></div>
+              <h4>Cold plate design</h4>
+              <p>I simulated the IGBT losses in IPOSIM to set the heat load, then compared four geometries in ANSYS Fluent: two channel designs and two pin fin designs. A mesh independence study came first, so that differences came from the geometry and not the mesh.</p>
+              <p>Each design was compared on mass, pressure drop and peak switch temperature. A reduced-order thermal model in MATLAB then showed how sensitive junction temperature is to each geometric parameter.</p>
+              <div class="pics pair"><figure><img src="img/tpi.webp" width="618" height="415" loading="lazy" alt="Radar chart of four cold plate geometries" class=whole><figcaption>Thermal performance index: four geometries compared on mass, pressure drop (dP) and peak switch temperature.</figcaption></figure><figure><img src="img/coldplate-cfd.webp" width="467" height="281" loading="lazy" alt="ANSYS Fluent velocity plot of a cold plate channel" class=whole><figcaption>Coolant velocity through a channel design in ANSYS Fluent, peaking at about 1.9 m/s.</figcaption></figure></div>
+            </section>
+            <section>
+              <h4>Packaging</h4>
+              <div class="side"><div>
+                <p>Three enclosure layouts were scored on electrical routing, cooling routing and footprint.</p>
+                <p>Layout 3 came out ahead, 12 to 11 for the other two. It has the largest footprint, but the best score for electrical routing and a joint best for cooling.</p>
+              </div><figure><img src="img/inverter-layout.webp" width="866" height="494" loading="lazy" alt="CAD view of the inverter layout" class=whole><figcaption>The inverter layout in CAD: capacitors, IGBT modules, control board and connectors.</figcaption></figure></div>
+              <div class="pics"><figure><img src="img/inverter-layouts.webp" width="1298" height="719" loading="lazy" alt="Layout decision matrix with three inverter layouts" class=whole><figcaption>Layout decision matrix.</figcaption></figure></div>
+            </section>
+            <section>
+              <h4>Sealing</h4>
+              <p>The O-ring grooves were sized around off-the-shelf O-rings, checking compression, gland fill and diameter tolerance. Printed prototypes were used to check the fit before machining.</p>
+              <div class="pics pair"><figure><img src="img/oring-prototypes.webp" width="1200" height="675" loading="lazy" alt="Four 3D printed O-ring groove prototypes"><figcaption>Printed O-ring groove prototypes.</figcaption></figure><figure><img src="img/coldplate-machined.webp" width="600" height="800" loading="lazy" alt="Machined aluminum cold plate"><figcaption>The machined cold plate, with nested U-shaped fins that guide the coolant.</figcaption></figure></div>
+            </section>
+            <section>
+              <h4>Thermal testing</h4>
+              <div class="side"><div>
+                <p>I designed a test jig and ran thermal testing on a prototype to measure its thermal resistance and pressure drop.</p>
+                <p>Six resistors stand in for the heat of the IGBTs, under insulation so the heat goes into the plate. A chiller supplies the coolant, with a flowmeter in the loop and pressure and temperature read at the inlet and outlet.</p>
+                <p>The results were used to validate the CFD models and make data-driven design decisions before proceeding to the final design.</p>
+              </div><figure><img src="img/test-setup.webp" width="779" height="618" loading="lazy" alt="Diagram of the thermal test loop" class=whole><figcaption>The thermal test loop.</figcaption></figure></div>
             </section>
           </div>
           <div class="shots">
             <a href="img/inverter-built.webp"><img src="img/inverter-built.webp" width="600" height="800" loading="lazy" alt="The assembled inverter with its lid off: IGBT modules, current sensors, capacitor boards and the HV distribution board."></a>
             <a href="img/coldplate-machined.webp"><img src="img/coldplate-machined.webp" width="600" height="800" loading="lazy" alt="The machined cold plate, with nested U-shaped fins that guide the coolant."></a>
-            <a href="img/coldplate-cfd.webp" class="w"><img src="img/coldplate-cfd.webp" width="467" height="281" loading="lazy" alt="ANSYS Fluent velocity streamlines through a cold plate channel. Peak is about 1.8 m/s."></a>
+            <a href="img/coldplate-cfd.webp" class="w"><img src="img/coldplate-cfd.webp" width="467" height="281" loading="lazy" alt="ANSYS Fluent velocity streamlines through a cold plate channel. Peak is about 1.9 m/s."></a>
             <a href="img/tpi.webp" class="w"><img src="img/tpi.webp" width="618" height="415" loading="lazy" alt="Each geometry plotted on mass, pressure drop and peak switch temperature."></a>
             <a href="img/inverter-layout.webp" class="w"><img src="img/inverter-layout.webp" width="866" height="494" loading="lazy" alt="Inverter layout in CAD: capacitors, IGBT modules, control board and connectors."></a>
             <a href="img/inverter-layouts.webp" class="w"><img src="img/inverter-layouts.webp" width="1298" height="719" loading="lazy" alt="Layout decision matrix. Layout 3 scored highest overall, despite the largest footprint."></a>
-            <a href="img/oring-prototypes.webp"><img src="img/oring-prototypes.webp" width="1400" height="788" loading="lazy" alt="Printed O-ring groove prototypes for checking the seal fit before machining."></a>
-            <a href="img/test-setup.webp" class="w"><img src="img/test-setup.webp" width="779" height="618" loading="lazy" alt="Planned test loop. Resistors stand in for the IGBTs, with pressure and temperature read on both sides."></a>
+            <a href="img/oring-prototypes.webp"><img src="img/oring-prototypes.webp" width="1200" height="675" loading="lazy" alt="Printed O-ring groove prototypes for checking the seal fit before machining."></a>
+            <a href="img/test-setup.webp" class="w"><img src="img/test-setup.webp" width="779" height="618" loading="lazy" alt="Thermal test loop. Resistors stand in for the IGBTs, with pressure and temperature read on both sides."></a>
           </div>
         </article>
         <!-- ===== BATTERY ===== -->
