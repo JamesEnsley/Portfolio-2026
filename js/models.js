@@ -231,7 +231,8 @@
 
   // ---------- offset strip fin die, from the CAD model: 10 mm = 1 unit ----------
   {
-    const g = model('findie'), M = (c, o) => mat(c, 'findie', o), S = .6, ROWS = 19, D = 2.1, h = .25, q = h * Math.tan(6 * Math.PI / 180), C = [-3, -2, -1, 1, 2, 3], SLOTS = [[-3, 0], [-2, 1], [-1, 2], [0, 6], [1, 3], [2, 4], [3, 5]], // [position, bar number]
+    const g = model('findie'), M = (c, o) => mat(c, 'findie', o), S = .6, ROWS = 19, D = 2.1, h = .25, q = h * Math.tan(6 * Math.PI / 180), SLOTS = [-3, -2, -1, 0, 1, 2, 3].map((c, i) => [c, i]), // [position, bar number], pressed from left to right
+     
       MID = 2, W = ROWS * S, L = -6.4, R = 5.5;
     const orange = M('#e8a33d', { cap: '#ffc56b' }), steel = M('#aab3dc', { cap: '#eef1ff' }), teal = M('#4fb3b0', { cap: '#9fe6e2' }), cream = [M('#f4d58d', { cap: '#ffe9b5' }), M('#e6bf6a', { cap: '#fbdc97' })], alu = M('#c3cdf0', { cap: '#f4f6ff', glow: .25 });
     const zOf = r => [W / 2 - (r + 1) * S, W / 2 - r * S], off = r => (r % 2 ? 1 : -1) * .125;
@@ -243,7 +244,7 @@
     const PIN = [[-4.7, 5.9 + D], [4.6, -5.9 - D]]; PIN.forEach(([x, z]) => cyl(.5, 9.4, steel, x, 5.2, z, g, 'y', 14));
     [[-5.5, -2.4], [-5.5, 2.9]].forEach(([x, z]) => cyl(.2, .5, steel, x, 2.4, z, g, 'y', 8));
     // tooth bars, one per wave
-    const bars = [...C, 0].map((c, i) => {
+    const bars = SLOTS.map(([c]) => {
       const b = new T.Group(); b.position.set(c, MID, 0); g.add(b); box(.94, 1.3, 7.1 + 2 * D, cream[(c + 4) % 2], 0, .95, 0, b);
       [1, -1].forEach(s => box(s > 0 ? .5 : .4, 1.2, 1.9, cream[(c + 4) % 2], 0, 1, s * (4.4 + D), b));
       for (let r = 0; r < ROWS; r++) { const [a, z] = zOf(r), t = [[off(r) - .26, .31], [off(r) - .205, -.235], [off(r) + .205, -.235], [off(r) + .26, .31]]; add(solid(strip([], [[t[0][0], .32], [t[3][0], .32]], [[t[1][0], t[1][1]], [t[2][0], t[2][1]]], a + .03, z - .03)), cream[(c + 4) % 2], 0, 0, 0, b); }
@@ -251,20 +252,31 @@
     });
     // punch plate on its two guide bearings
     const punch = new T.Group(); g.add(punch); box(12.6, 1.3, 14.4 + 2 * D, teal, -.3, .65, 0, punch); PIN.forEach(([x, z]) => { cyl(.95, .5, steel, x, 1.5, z, punch, 'y', 14); }); cyl(1.7, .9, M('#d9334a', { cap: '#ffb0ba' }), 0, 1.75, 0, punch, 'y', 18); [[-4.7, -4.4 - D], [4.6, 4.4 + D]].forEach(([x, z]) => { cyl(.28, .8, M('#2c3569'), x, 1.7, z, punch, 'y', 10); });
+    // forming shoe: pushes one bar down while its spring pad holds the bar before it. Origin on the pressed bar's top
+    const shoe = new T.Group(), pad = new T.Group(), red = M('#d9503a', { cap: '#ffb3a1' }), ember = M('#ff9a4d', { cap: '#ffd0a6' }), LONG = 14.2; g.add(shoe); shoe.add(pad);
+    [[-2.725, .87, 3.2], [.725, .87, 3.2], [-1.88, .82, 1.3], [-.12, .82, 1.3]].forEach(([x, w, y]) => box(w, y, LONG, red, x, y / 2, 0, shoe)); box(2.58, 1.9, 1, red, -1, 2.25, 6.6 - LONG, shoe);
+    box(4.32, .7, LONG, ember, -1, 3.55, 0, shoe); cyl(1.25, 9, steel, -1, 8.4, 0, shoe, 'y', 16);
+    box(.86, 1.88, 10.8, ember, -1, .94, 0, pad); box(2.4, .4, 10.8, ember, -1, 2.08, 0, pad);
+    const coil = Array.from({ length: 25 }, (_, k) => { const a = k / 24 * Math.PI * 6; return [Math.cos(a) * .36, k / 24, Math.sin(a) * .36]; }), springs = [4.8, 3.7, 2.6].flatMap(z => [-1.6, -.4].map(x => { const k = new T.Group(); k.position.set(x, 0, z); shoe.add(k); tube(coil, .09, M('#eef1ff'), k, false, 5); return k; }));
     // the foil is rebuilt every frame from how deep each wave has been pressed
     const foil = new T.Mesh(new T.BufferGeometry(), alu); foil.frustumCulled = false; g.add(foil);
     const shape = depth => { const out = []; for (let r = 0; r < ROWS; r++) { const top = [[L + .1, h]]; SLOTS.forEach(([c, i]) => { const x = c + off(r), y = h - 2 * h * depth[i], k = q * depth[i], w = .25; top.push([x - w - k, h], [x - w + k + .001, y], [x + w - k - .001, y], [x + w + k, h]); }); top.push([R + .6, h]); strip(out, top, top.map(p => [p[0], p[1] - .07]), zOf(r)[0] + .012, zOf(r)[1] - .012); } foil.geometry.dispose(); foil.geometry = solid(out); };
-    const ORDER = [2, 3, 1, 4, 0, 5], CYCLE = 15; let clock = 0;
-    const pose = t => {
-      // 0.6 to 5.2 s the bars go in one by one, 5.4 to 7.6 the punch presses them home, then it opens and the fin lifts out
-      const down = E(t, 5.2, 7) * (1 - E(t, 8, 9.4)), out = E(t, 9, 10.2), show = E(t, 10.2, 11.4) * (1 - E(t, 14.4, 15)), depth = [];
-      const press = t < 7.6 ? E(t, 6.4, 7) : 1;
-      bars.forEach((b, i) => { const k = i < 6 ? ORDER.indexOf(i) : 2.5, s = .6 + k * .72, d = E(t, s, s + .75), lift = (1 - d) * 3.2 + .16 * (1 - press) * (d > 0 ? 1 : 0); b.position.y = MID + (t < 9 ? lift : out * 3.6 - E(t, 14.4, 15) * .24); depth[i] = t < 9 ? Math.min(1, Math.max(0, 1 - lift / (2 * h))) : 1; });
-      spots.punch = () => punch.position.y + .7; spots.foil = () => foil.position.y + h; spots.bar = () => bars[2].visible ? bars[2].position.y - MID : 0;
-      punch.position.y = 3.62 + (1 - down) * 4.2 + (t > 5 && t < 8 ? .16 * (1 - press) * down : 0) + out * .4; shape(t > 14.7 ? depth.map(() => 0) : depth); foil.position.y = MID + show * 1.7;
-      return t < .6 ? 'Flat aluminum foil' : t < 5.2 ? 'Tooth bars form each wave' : t < 8 ? 'Punch plate presses them home' : t < 10.2 ? 'Press opens' : 'Full-length fins, one stamped part';
+    const CYCLE = 18, STEP = 1.05; let clock = 0;
+    const pose = t0 => {
+      // the shoe presses the seven bars one by one from .6 s; then the punch plate drives them all home, the press opens and the fin lifts out
+      const n = Math.max(0, Math.min(6, Math.floor((t0 - .6) / STEP))), u = Math.min(1, Math.max(0, (t0 - .6 - n * STEP) / STEP)), up = (n ? E(u, 0, .22) : 1) * (1 - E(u, .45, .85)) * 2.5, away = E(t0, 8, 8.7), t = t0 - 3;
+      const down = E(t, 5.2, 7) * (1 - E(t, 8, 9.4)), out = E(t, 9, 10.2), show = E(t, 10.2, 11.4) * (1 - E(t, 14.4, 15)), press = t < 7.6 ? E(t, 6.4, 7) : 1, depth = [];
+      bars.forEach((b, i) => {
+        const lift = (i < n ? 0 : i > n ? 2.5 : up) + .16 * (1 - press), slide = i < n ? 1 : i > n ? 0 : E(u, .12, .42);
+        b.visible = slide > .02; b.position.z = -15 * (1 - slide); b.position.y = MID + (t < 9 ? lift : out * 3.6); depth[i] = i > n ? 0 : t < 9 ? Math.min(1, Math.max(0, 1 - lift / (2 * h))) : 1;
+      });
+      // the pad hangs .56 below the shoe until it meets the last bar, then the springs squeeze
+      const px = n ? SLOTS[n - 1][0] + E(u, .1, .42) : -3, hang = Math.max(-.56, -up); shoe.position.set(px, MID + 1.6 + .16 + up + away * 13, 0); shoe.visible = away < .98; pad.position.y = hang; springs.forEach(k => { k.position.y = 2.28 + hang; k.scale.y = .92 - hang; });
+      spots.shoe = () => t0 < 8.1 ? [px + .9, shoe.position.y + 2.2, 5.3] : null; spots.punch = () => t0 > 8.9 ? [3.8, punch.position.y + .7, 5.3] : null; spots.foil = () => foil.position.y + h; spots.bar = () => { const b = bars[Math.min(n, 2)]; return b.visible && [b.position.x, b.position.y + .9, 5]; };
+      punch.position.y = 3.62 + (1 - down) * (t < 7.5 ? 13 : 4.2) + (t > 5 && t < 8 ? .16 * (1 - press) * down : 0) + out * .4; punch.visible = t > 5; shape(t > 14.7 ? depth.map(() => 0) : depth); foil.position.y = MID + show * 1.7;
+      return t0 < .6 ? 'Flat aluminum sheet' : t0 < 8 ? 'Shoe presses one wave at a time' : t < 8 ? 'Punch plate presses them home' : t < 10.2 ? 'Press opens' : 'Full-length fins, one stamped part';
     };
-    loops.findie = (t, dt) => pose(clock = (clock + dt) % CYCLE); loops.findie.restart = () => { clock = 0; }; loops.findie.settle = () => { clock = 12.5; };
+    loops.findie = (t, dt) => pose(clock = (clock + dt) % CYCLE); loops.findie.restart = () => { clock = 0; }; loops.findie.settle = () => { clock = 15.5; };
   }
 
   // ---------- Inverter V2 tooling: the same press and foil make any surface, one quick hit each ----------
@@ -480,7 +492,7 @@
     v2plate: { at: [0, -2.6, 0], yaw: -.42, pitch: .56, dist: 32.5, heat: 1, tags: [['Stamped part', 'v2fin', 3, 8], ['Pressed lid', 'v2lid', 97, 8], ['Bolt-on ports', 'v2port', 3, 80], ['Six resistors', 'v2res', 97, 8], ['IGBT module', 'v2igbt', 97, 8], ['Water in', 'v2in', 3, 8], ['Water out', 'v2out', 97, 56]] },
     battery: { at: [-5.7, 2.1, 0], yaw: -.72, pitch: .62, dist: 15.8, slice: [2.7, -2.2, .31], tags: [['U brackets, bolted down', [-9.3, 1.3, .62], 3, 80], ['Aluminum plate', [-6.4, 3.9, -.6], 3, 8], ['BMS and interface boards', [-3.2, 3.2, -.9], 97, 8], ['Cells, 144s4p', [-4.7, 1.75, 1.15], 97, 80]] },
     harness: { at: [.9, 2.3, 0], yaw: .85, pitch: .6, dist: 39, tags: [['Rear right', [-5.4, 4.1, 2.4], 3, 80], ['Rear left', [-8.2, 4, -2.4], 3, 8], ['Front left', [7, 1.7, -1.6], 97, 8], ['Front right', [6.4, 1.6, 1.75], 97, 80]] },
-    findie: { at: [0, 3.7, 1.9], yaw: .34, pitch: .3, dist: 28.5, slice: [9.7, -3, .343], tags: [['Tooth bars', 'bar', 3, 8], ['Offset strip die', [-4.4, 1.5, 5.34], 3, 80], ['Punch plate', 'punch', 97, 8], ['Aluminum foil', 'foil', 97, 80]] },
+    findie: { at: [0, 4.3, 1.9], yaw: .34, pitch: .3, dist: 30.5, slice: [9.7, -3, .343], tags: [['Tooth bars', 'bar', 3, 8], ['Offset strip die', [-4.4, 1.5, 5.34], 3, 80], ['Forming shoe', 'shoe', 97, 8], ['Punch plate', 'punch', 97, 8], ['Aluminum sheet', 'foil', 97, 80]] },
     thermal: { at: [.3, -.1, -.4], yaw: .42, pitch: .46, dist: 19, tags: [['Plastic coolant manifold', [-2.6, 1.2, -1.2], 3, 8], ['Compressor', [-2.2, -.2, 2.1], 3, 80], ['Valve actuators', [2.5, 1.7, -2.3], 97, 8], ['Coolant ports', [4.9, -.3, -1.4], 97, 80]] },
     enedym: { at: [-.9, .1, 0], yaw: .5, pitch: .62, dist: 29.5, tags: [['Radiator', [-8.6, 1.6, .6], 3, 8], ['Coolant along the battery', [-5, .5, 2.7], 3, 80], ['HV distribution box', [-2.8, 2.2, -.4], 97, 8], ['Motors and inverters', [5, .6, 1.5], 97, 80]] },
     tesla: { at: [0, 3.1, 0], yaw: .6, pitch: .3, dist: 30, tags: [] },
@@ -489,12 +501,12 @@
   // several scenes joined into one continuous animation: [scene, seconds, what the camera closes in on before the next one]
   const SEQ = {
     v1: [['inverter', 7, { at: [-10.12, 3.3, -1.42], dist: 3.4 }], ['cptest', 14, { at: [0, 0, 0], dist: 9 }]],
-    v2: [['findie', 14.6, { at: [0, 4, 1], dist: 8 }], ['v2geo', 9.4, { at: [-3.95, 1, -4.1], dist: 12 }], ['v2plate', 25.5, { at: [0, 0, 0], dist: 14 }]]
+    v2: [['findie', 17.6, { at: [0, 4, 1], dist: 8 }], ['v2geo', 9.4, { at: [-3.95, 1, -4.1], dist: 12 }], ['v2plate', 25.5, { at: [0, 0, 0], dist: 14 }]]
   };
   let seq = null, phase = 0, phaseT = 0, heldUntil = 0, closing = 0;
   let shown = false, drag = null, sel = null, last = 0, seen = true, raf = 0, side = 1, slice = 0, sliceTo = 0;
   const now = { at: V(0, 0, 0), yaw: 0, pitch: 0, dist: 20 }, want = { yaw: 0, pitch: 0 };
-  const follow = { bar: () => [-1, 3.4 + (spots.bar ? spots.bar() : 0), 5], punch: () => [3.8, spots.punch(), 5.3], foil: () => [4.6, spots.foil(), 5.3], ...spots.v2, ...spots.geo }; // a label is hidden while its function returns null
+  const follow = { bar: () => spots.bar(), shoe: () => spots.shoe(), punch: () => spots.punch(), foil: () => [4.6, spots.foil(), 5.3], ...spots.v2, ...spots.geo }; // a label is hidden while its function returns null
   // labels that move with an animation
   const slider = $('slice'), stateBox = $('state'), tagBox = $('tags'), ns = 'http://www.w3.org/2000/svg';
   const wrapPi = a => Math.atan2(Math.sin(a), Math.cos(a)), k3 = V(0, 0, 0);
