@@ -87,7 +87,7 @@
   if (!still) setInterval(() => { if (!resting && !document.hidden && !document.documentElement.classList.contains('booting')) turn(1); }, 4000);
 
   const id = location.hash.slice(1), linked = ids.includes(id);
-  if (linked) stop(); show(linked ? id : ids[0]);
+  if (linked) stop(); show(linked ? id : 'inverter-v2'); // the section a visitor sees first
   if (linked) { const jump = () => setTimeout(reveal, 60); if (document.readyState === 'complete') jump(); else addEventListener('load', jump); } // after the browser's own jump
 
   // Loading screen: the page appears once the fonts are in and the first 3D frame is drawn
