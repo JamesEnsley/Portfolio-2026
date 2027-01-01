@@ -348,26 +348,8 @@
     loops.v2plate.restart = () => { clock = 0; P.T.fill(0); }; loops.v2plate.settle = () => { P.step(.5, 1); clock = 14; };
   }
 
-  // ---------- Thermal R&D: a moulded coolant manifold bolted straight to a refrigerant compressor ----------
-  {
-    const g = model('thermal'), M = (c, o) => mat(c, 'none', o), cast = M('#c3cbec'), cast2 = M('#9aa4d2'), white = M('#f4f3ea'), white2 = M('#d9d8cc'), black = M('#2b3263'), black2 = M('#1f2550'), bolt = M('#eef1ff');
-    box(11, .3, 7.4, M('#4a5596'), .2, -2.15, 0, g); box(10.7, .06, 7.1, M('#6673b8'), .2, -1.98, 0, g);
-    // compressor: smooth motor barrel, bolted end cover, and a flat flange cast into its back
-    cyl(1.4, 3.6, cast, -.7, -.35, 1.15, g, 'x', 20); cyl(1.62, .28, cast2, -2.55, -.35, 1.15, g, 'x', 20); cyl(1.55, .75, cast, -3.05, -.35, 1.15, g, 'x', 10); cyl(1.15, .5, cast2, -3.6, -.35, 1.15, g, 'x', 10); cyl(.6, .3, cast, -3.95, -.35, 1.15, g, 'x', 12); cyl(1.5, .28, cast2, 1.2, -.35, 1.15, g, 'x', 20); cyl(1.2, .5, cast, 1.55, -.35, 1.15, g, 'x', 16);
-    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + .2; cyl(.12, .5, bolt, -2.5, -.35 + Math.sin(a) * 1.52, 1.15 + Math.cos(a) * 1.52, g, 'x', 6); if (i % 2) cyl(.12, .4, bolt, 1.2, -.35 + Math.sin(a) * 1.42, 1.15 + Math.cos(a) * 1.42, g, 'x', 6); }
-    box(4, 1.7, 1.3, cast, -.7, -.1, .3, g); box(4.6, 2.3, .22, cast2, -.7, -.15, -.3, g); [-2.75, -.7, 1.35].forEach(x => [-1.1, .8].forEach(y => cyl(.14, .24, bolt, x, y, -.16, g, 'z', 6))); [-1.6, .2].forEach(x => box(.16, .5, 1.7, cast2, x, .85, .55, g));
-    [-2.9, 1.1].forEach(x => { box(.5, .5, 1.6, cast2, x, -1.75, 1.15, g); });
-    // the manifold: one long moulded box along the whole back of the compressor
-    loft([[-4.1, -1.7, 1.15, 1.15], [-3.8, -1.8, 1.3, 1.25], [4.1, -1.8, 1.3, 1.25], [4.4, -1.7, 1.15, 1.15]], white, at(g, 0, 0, -1.65)); box(8.3, .14, 2.7, white2, .15, .45, -1.65, g); box(8.3, .14, 2.7, white2, .15, -.95, -1.65, g);
-    for (let i = 0; i < 9; i++) box(.1, 2.9, 2.62, white2, -3.6 + i * .94, -.25, -1.65, g); box(2.6, .5, 1.7, white, -2.2, 1.45, -1.75, g); box(3, .4, 1.5, white, 1.8, 1.4, -1.75, g);
-    // fill caps
-    cyl(.5, .3, white2, -2.9, 1.8, -1.75, g, 'y', 14); cyl(.58, .28, M('#e23c50'), -2.9, 2.05, -1.75, g, 'y', 8); cyl(.42, .3, white2, .2, 1.45, -1.4, g, 'y', 14); cyl(.5, .28, M('#ffd23d'), .2, 1.72, -1.4, g, 'y', 8);
-    // moulded coolant ports at the end
-    [[.85, -1.15], [.15, -1.75], [-.55, -1.15], [-1.25, -1.75]].forEach(([y, z], i) => { const k = at(g, 0, y, z); ring(4.75, .9, .3, .46, white, k); ring(5.18, .16, .3, .54, i % 2 ? M('#4f8cff') : white2, k); cyl(.31, .1, black2, 4.45, 0, 0, k, 'x', 14); });
-    // valve actuators along the back edge
-    [-3.4, -1.7, -.2, 1.5, 3.2].forEach((x, i) => { cyl(.5, .7, black, x, 1.2 - (i % 2) * .5, -3.05, g, 'z', 14); cyl(.3, .85, black2, x, 1.2 - (i % 2) * .5, -3.05, g, 'z', 8); box(.34, .3, .3, i % 2 ? M('#e23c50') : M('#4f8cff'), x + .1, 1.75 - (i % 2) * .5, -3, g); }); [2.5, 3.5].forEach(x => { cyl(.36, .5, black, x + .3, 1.55, -2.4, g, 'y', 12); });
-    loops.thermal = () => ''; // the camera sways slowly instead
-  }
+  // the Thermal R&D scene is drawn by cycle.js; here it is an empty model
+  { model('thermal'); loops.thermal = () => self.heatPump || ''; }
 
   // ---------- Enedym: electric drive skid on steel rails that bolts up under a truck ----------
   {
@@ -493,7 +475,7 @@
     battery: { at: [-5.7, 2.1, 0], yaw: -.72, pitch: .62, dist: 15.8, slice: [2.7, -2.2, .31], tags: [['U brackets, bolted down', [-9.3, 1.3, .62], 3, 80], ['Aluminum plate', [-6.4, 3.9, -.6], 3, 8], ['BMS and interface boards', [-3.2, 3.2, -.9], 97, 8], ['Cells, 144s4p', [-4.7, 1.75, 1.15], 97, 80]] },
     harness: { at: [.9, 2.3, 0], yaw: .85, pitch: .6, dist: 39, tags: [['Rear right', [-5.4, 4.1, 2.4], 3, 80], ['Rear left', [-8.2, 4, -2.4], 3, 8], ['Front left', [7, 1.7, -1.6], 97, 8], ['Front right', [6.4, 1.6, 1.75], 97, 80]] },
     findie: { at: [0, 4.3, 1.9], yaw: .34, pitch: .3, dist: 30.5, slice: [9.7, -3, .343], tags: [['Tooth bars', 'bar', 3, 8], ['Offset strip die', [-4.4, 1.5, 5.34], 3, 80], ['Forming shoe', 'shoe', 97, 8], ['Punch plate', 'punch', 97, 8], ['Aluminum sheet', 'foil', 97, 80]] },
-    thermal: { at: [.3, -.1, -.4], yaw: .42, pitch: .46, dist: 19, tags: [['Plastic coolant manifold', [-2.6, 1.2, -1.2], 3, 8], ['Compressor', [-2.2, -.2, 2.1], 3, 80], ['Valve actuators', [2.5, 1.7, -2.3], 97, 8], ['Coolant ports', [4.9, -.3, -1.4], 97, 80]] },
+    thermal: { at: [0, 0, 0], yaw: 0, pitch: .3, dist: 20, tags: [] },
     enedym: { at: [-.9, .1, 0], yaw: .5, pitch: .62, dist: 29.5, tags: [['Radiator', [-8.6, 1.6, .6], 3, 8], ['Coolant along the battery', [-5, .5, 2.7], 3, 80], ['HV distribution box', [-2.8, 2.2, -.4], 97, 8], ['Motors and inverters', [5, .6, 1.5], 97, 80]] },
     tesla: { at: [0, 3.1, 0], yaw: .6, pitch: .3, dist: 30, tags: [] },
     engine: { at: [1.35, 0, 0], yaw: -.36, pitch: .24, dist: 23, heat: 1, tags: [['DMD waterblock', [-1.2, 2.75, 0], 3, 8], ['Junction, hottest', [-3.1, -.35, 0], 3, 80], ['Projection lens', [3.9, 1.6, 0], 97, 8], ['Glass prism', [-.35, -.2, 0], 97, 80]] }
@@ -524,7 +506,7 @@
       if (closing) { now.at.lerp(k3.set(...part[2].at), closing); now.dist = full + (part[2].dist * fit - full) * closing; } else if (open) now.dist = full * (1 - .45 * open);
       if (phaseT >= end) { phase = (phase + 1) % SEQ[seq].length; enter(SEQ[seq][phase][0], .3); raf = requestAnimationFrame(tick); return; }
     }
-    const yaw = now.yaw + (sel === 'thermal' && !still && !drag ? Math.sin(time.value * .55) * .42 : 0);
+    const yaw = now.yaw;
     const c = Math.cos(now.pitch) * now.dist; cam.position.set(now.at.x + Math.sin(yaw) * c, now.at.y + Math.sin(now.pitch) * now.dist, now.at.z + Math.cos(yaw) * c); cam.lookAt(now.at);
     if (Math.abs(cam.position.z) > 1.5) side = Math.sign(cam.position.z);
     fade.value = still ? 0 : seq && closing > .75 ? (closing - .75) * 4 : Math.max(0, fade.value - dt * 2.4);

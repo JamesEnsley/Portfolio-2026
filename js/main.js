@@ -18,7 +18,7 @@
   };
   const play = i => { // show one 3D scene
     scene = i; waited = 0; const s = scenes[at][i]; $('note').textContent = s.note;
-    $('model').setAttribute('aria-label', `${items[at].dataset.label}: ${s.name}, 3D pixel model. Drag or use the arrow keys to turn it.`);
+    $('model').setAttribute('aria-label', `${items[at].dataset.label}: ${s.name}${s.id === 'thermal' ? ', animated P-h diagram beside a heat pump schematic with compressor, condenser, expansion valve and evaporator' : ', 3D pixel model. Drag or use the arrow keys to turn it.'}`);
     items[at].querySelectorAll('section').forEach((x, n) => x.classList.toggle('now', n === i)); // show only the role this scene belongs to
     bars.forEach(b => { if (b.hash === '#' + ids[at] && +b.dataset.scene === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }); // light up its timeline bar
     if (stage.classList.contains('no3d')) stage.style.backgroundImage = `url(img/model-${s.id}.png)`;
@@ -91,7 +91,7 @@
   if (linked) { const jump = () => setTimeout(reveal, 60); if (document.readyState === 'complete') jump(); else addEventListener('load', jump); } // after the browser's own jump
 
   // Loading screen: the page appears once the fonts are in and the first 3D frame is drawn
-  const FILES = [['js/vendor/three.min.js', 501518], ['js/plate.js', 2414], ['js/models.js', 67738]], FONTS = ['400 20px Jersey', '700 20px Pixelify', '400 20px Chakra', '600 20px Chakra']; // sizes in bytes only set the pace of the bar
+  const FILES = [['js/cycle.js', 14300], ['js/vendor/three.min.js', 501518], ['js/plate.js', 2600], ['js/models.js', 67738]], FONTS = ['400 20px Jersey', '700 20px Pixelify', '400 20px Chakra', '600 20px Chakra']; // sizes in bytes only set the pace of the bar
   const all = FILES.reduce((t, f) => t + f[1], 0) + FONTS.length * 11000, root = document.documentElement, wait = ms => new Promise(ok => setTimeout(ok, ms)); let got = 0;
   const bar = p => { p = Math.min(1, p); root.style.setProperty('--p', Math.round(p * 16) / 16); document.querySelectorAll('.loader').forEach(l => l.setAttribute('aria-valuenow', Math.round(p * 100))); }, add = n => bar((got += n) / all * .85);
   const download = async ([url]) => { try { const body = (await fetch(url)).body.getReader(); for (let c; !(c = await body.read()).done;) add(c.value.length); } catch { /* the script tag below fetches it instead */ } };

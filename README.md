@@ -9,6 +9,7 @@ Plain HTML, CSS and JavaScript. There is no build step: open `index.html` to pre
 | Colours and fonts | the `:root` block at the top of `css/style.css` |
 | The 3D models, animations, camera angles and labels | `js/models.js` (see `VIEWS`) |
 | The cold plate gradient (assumptions are at the top) | `js/plate.js` |
+| The heat pump cycle (data and assumptions are at the top) | `js/cycle.js` |
 | Which scenes an item shows, their names, notes and seconds | that item's `data-scenes` in `index.html` |
 | Scenes joined into one animation | `SEQ` in `js/models.js` |
 
