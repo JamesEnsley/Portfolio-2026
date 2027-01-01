@@ -231,30 +231,29 @@
 
   // ---------- offset strip fin die, from the CAD model: 10 mm = 1 unit ----------
   {
-    const g = model('findie'), M = (c, o) => mat(c, 'findie', o), S = .6, ROWS = 12, h = .25, q = h * Math.tan(6 * Math.PI / 180), C = [-3, -2, -1, 1, 2, 3], SLOTS = [[-3, 0], [-2, 1], [-1, 2], [0, 6], [1, 3], [2, 4], [3, 5]], // [position, bar number]; the slot at 0 folds the dividing wall
+    const g = model('findie'), M = (c, o) => mat(c, 'findie', o), S = .6, ROWS = 19, D = 2.1, h = .25, q = h * Math.tan(6 * Math.PI / 180), C = [-3, -2, -1, 1, 2, 3], SLOTS = [[-3, 0], [-2, 1], [-1, 2], [0, 6], [1, 3], [2, 4], [3, 5]], // [position, bar number]
       MID = 2, W = ROWS * S, L = -6.4, R = 5.5;
     const orange = M('#e8a33d', { cap: '#ffc56b' }), steel = M('#aab3dc', { cap: '#eef1ff' }), teal = M('#4fb3b0', { cap: '#9fe6e2' }), cream = [M('#f4d58d', { cap: '#ffe9b5' }), M('#e6bf6a', { cap: '#fbdc97' })], alu = M('#c3cdf0', { cap: '#f4f6ff', glow: .25 });
     const zOf = r => [W / 2 - (r + 1) * S, W / 2 - r * S], off = r => (r % 2 ? 1 : -1) * .125;
     let v = [];
-    for (let r = 0; r < ROWS; r++) { const top = [[L, 2.24]]; SLOTS.forEach(([c]) => { const x = c && c + off(r), w = c ? 0 : .13; top.push([x - .295 + w, 2.24], [x - .245 + w, 1.72], [x + .245 - w, 1.72], [x + .295 - w, 2.24]); }); top.push([R, 2.24]); strip(v, top, top.map(p => [p[0], .6]), zOf(r)[0], zOf(r)[1] - .03); }
+    for (let r = 0; r < ROWS; r++) { const top = [[L, 2.24]]; SLOTS.forEach(([c]) => { const x = c + off(r); top.push([x - .295, 2.24], [x - .245, 1.72], [x + .245, 1.72], [x + .295, 2.24]); }); top.push([R, 2.24]); strip(v, top, top.map(p => [p[0], .6]), zOf(r)[0], zOf(r)[1] - .03); }
     add(solid(v), orange, 0, 0, 0, g);
-    [1, -1].forEach(s => { box(R - L, 1.8, 3, orange, (L + R) / 2, 1.5, s * 5.15, g); const w = s > 0 ? .53 : .43; for (let i = 0; i <= 7; i++) { const a = i ? i - 4 + w / 2 : -4, b = i < 7 ? i - 3 - w / 2 : 4; box(b - a, .95, 1.38, orange, (a + b) / 2, 2.85, s * 4.33, g); } });
-    box(13.6, .6, 15, steel, -.45, .3, 0, g);
-    const PIN = [[-4.7, 5.9], [4.6, -5.9]]; PIN.forEach(([x, z]) => cyl(.5, 9.4, steel, x, 5.2, z, g, 'y', 14));
+    [1, -1].forEach(s => { box(R - L, 1.8, 3, orange, (L + R) / 2, 1.5, s * (5.15 + D), g); const w = s > 0 ? .53 : .43; for (let i = 0; i <= 7; i++) { const a = i ? i - 4 + w / 2 : -4, b = i < 7 ? i - 3 - w / 2 : 4; box(b - a, .95, 1.38, orange, (a + b) / 2, 2.85, s * (4.33 + D), g); } });
+    box(13.6, .6, 15 + 2 * D, steel, -.45, .3, 0, g);
+    const PIN = [[-4.7, 5.9 + D], [4.6, -5.9 - D]]; PIN.forEach(([x, z]) => cyl(.5, 9.4, steel, x, 5.2, z, g, 'y', 14));
     [[-5.5, -2.4], [-5.5, 2.9]].forEach(([x, z]) => cyl(.2, .5, steel, x, 2.4, z, g, 'y', 8));
-    // tooth bars, one per wave, plus the middle bar whose straight blade folds the dividing wall
+    // tooth bars, one per wave
     const bars = [...C, 0].map((c, i) => {
-      const b = new T.Group(); b.position.set(c, MID, 0); g.add(b); box(.94, 1.3, 7.1, cream[(c + 4) % 2], 0, .95, 0, b);
-      [1, -1].forEach(s => box(s > 0 ? .5 : .4, 1.2, 1.9, cream[(c + 4) % 2], 0, 1, s * 4.4, b));
-      if (!c) add(solid(strip([], [[-.13, .32], [.13, .32]], [[-.075, -.235], [.075, -.235]], -W / 2 + .03, W / 2 - .03)), cream[0], 0, 0, 0, b);
-      if (c) for (let r = 0; r < ROWS; r++) { const [a, z] = zOf(r), t = [[off(r) - .26, .31], [off(r) - .205, -.235], [off(r) + .205, -.235], [off(r) + .26, .31]]; add(solid(strip([], [[t[0][0], .32], [t[3][0], .32]], [[t[1][0], t[1][1]], [t[2][0], t[2][1]]], a + .03, z - .03)), cream[(c + 4) % 2], 0, 0, 0, b); }
+      const b = new T.Group(); b.position.set(c, MID, 0); g.add(b); box(.94, 1.3, 7.1 + 2 * D, cream[(c + 4) % 2], 0, .95, 0, b);
+      [1, -1].forEach(s => box(s > 0 ? .5 : .4, 1.2, 1.9, cream[(c + 4) % 2], 0, 1, s * (4.4 + D), b));
+      for (let r = 0; r < ROWS; r++) { const [a, z] = zOf(r), t = [[off(r) - .26, .31], [off(r) - .205, -.235], [off(r) + .205, -.235], [off(r) + .26, .31]]; add(solid(strip([], [[t[0][0], .32], [t[3][0], .32]], [[t[1][0], t[1][1]], [t[2][0], t[2][1]]], a + .03, z - .03)), cream[(c + 4) % 2], 0, 0, 0, b); }
       return b;
     });
     // punch plate on its two guide bearings
-    const punch = new T.Group(); g.add(punch); box(12.6, 1.3, 14.4, teal, -.3, .65, 0, punch); PIN.forEach(([x, z]) => { cyl(.95, .5, steel, x, 1.5, z, punch, 'y', 14); }); cyl(1.7, .9, M('#d9334a', { cap: '#ffb0ba' }), 0, 1.75, 0, punch, 'y', 18); [[-4.7, -4.4], [4.6, 4.4]].forEach(([x, z]) => { cyl(.28, .8, M('#2c3569'), x, 1.7, z, punch, 'y', 10); });
+    const punch = new T.Group(); g.add(punch); box(12.6, 1.3, 14.4 + 2 * D, teal, -.3, .65, 0, punch); PIN.forEach(([x, z]) => { cyl(.95, .5, steel, x, 1.5, z, punch, 'y', 14); }); cyl(1.7, .9, M('#d9334a', { cap: '#ffb0ba' }), 0, 1.75, 0, punch, 'y', 18); [[-4.7, -4.4 - D], [4.6, 4.4 + D]].forEach(([x, z]) => { cyl(.28, .8, M('#2c3569'), x, 1.7, z, punch, 'y', 10); });
     // the foil is rebuilt every frame from how deep each wave has been pressed
     const foil = new T.Mesh(new T.BufferGeometry(), alu); foil.frustumCulled = false; g.add(foil);
-    const shape = depth => { const out = []; for (let r = 0; r < ROWS; r++) { const top = [[L + .1, h]]; SLOTS.forEach(([c, i]) => { const x = c && c + off(r), y = h - 2 * h * depth[i], k = q * depth[i], w = c ? .25 : .12; top.push([x - w - k, h], [x - w + k + .001, y], [x + w - k - .001, y], [x + w + k, h]); }); top.push([R + .6, h]); strip(out, top, top.map(p => [p[0], p[1] - .07]), zOf(r)[0] + .012, zOf(r)[1] - .012); } foil.geometry.dispose(); foil.geometry = solid(out); };
+    const shape = depth => { const out = []; for (let r = 0; r < ROWS; r++) { const top = [[L + .1, h]]; SLOTS.forEach(([c, i]) => { const x = c + off(r), y = h - 2 * h * depth[i], k = q * depth[i], w = .25; top.push([x - w - k, h], [x - w + k + .001, y], [x + w - k - .001, y], [x + w + k, h]); }); top.push([R + .6, h]); strip(out, top, top.map(p => [p[0], p[1] - .07]), zOf(r)[0] + .012, zOf(r)[1] - .012); } foil.geometry.dispose(); foil.geometry = solid(out); };
     const ORDER = [2, 3, 1, 4, 0, 5], CYCLE = 15; let clock = 0;
     const pose = t => {
       // 0.6 to 5.2 s the bars go in one by one, 5.4 to 7.6 the punch presses them home, then it opens and the fin lifts out
@@ -263,7 +262,7 @@
       bars.forEach((b, i) => { const k = i < 6 ? ORDER.indexOf(i) : 2.5, s = .6 + k * .72, d = E(t, s, s + .75), lift = (1 - d) * 3.2 + .16 * (1 - press) * (d > 0 ? 1 : 0); b.position.y = MID + (t < 9 ? lift : out * 3.6 - E(t, 14.4, 15) * .24); depth[i] = t < 9 ? Math.min(1, Math.max(0, 1 - lift / (2 * h))) : 1; });
       spots.punch = () => punch.position.y + .7; spots.foil = () => foil.position.y + h; spots.bar = () => bars[2].visible ? bars[2].position.y - MID : 0;
       punch.position.y = 3.62 + (1 - down) * 4.2 + (t > 5 && t < 8 ? .16 * (1 - press) * down : 0) + out * .4; shape(t > 14.7 ? depth.map(() => 0) : depth); foil.position.y = MID + show * 1.7;
-      return t < .6 ? 'Flat aluminum foil' : t < 5.2 ? 'Tooth bars form each wave' : t < 8 ? 'Punch plate presses them home' : t < 10.2 ? 'Press opens' : 'Fins and wall, one stamped part';
+      return t < .6 ? 'Flat aluminum foil' : t < 5.2 ? 'Tooth bars form each wave' : t < 8 ? 'Punch plate presses them home' : t < 10.2 ? 'Press opens' : 'Full-length fins, one stamped part';
     };
     loops.findie = (t, dt) => pose(clock = (clock + dt) % CYCLE); loops.findie.restart = () => { clock = 0; }; loops.findie.settle = () => { clock = 12.5; };
   }
@@ -272,12 +271,12 @@
   {
     const g = model('v2geo'), M = (c, o) => mat(c, 'none', o), alu = M('#c3cdf0', { glow: .1 }), orange = M('#e8a33d'), teal = M('#4fb3b0'), steel = M('#aab3dc');
     box(16.4, .5, 17, steel, 0, -.55, 0, g); [[-7.8, -8.1], [7.8, -8.1], [-7.8, 8.1], [7.8, 8.1]].forEach(([x, z]) => cyl(.3, .3, M('#5b68ad'), x, -.2, z, g, 'y', 8));
-    // height of the stamped surface, 0 to 1, with the dividing wall folded in along the middle
-    const cl = v => Math.min(1, Math.max(0, v)), fold = x => cl(1.1 - Math.abs(((x % 1) + 1) % 1 - .5) * 4.4), wall = x => cl(1.6 - Math.abs(x) * 9);
+    // height of the stamped surface, 0 to 1
+    const cl = v => Math.min(1, Math.max(0, v)), fold = x => cl(1.1 - Math.abs(((x % 1) + 1) % 1 - .5) * 4.4);
     const DESIGNS = [(x, z) => fold(x + (Math.floor((z + 9) / .6) % 2 ? .25 : 0)), (x, z) => { const row = Math.round(z / .75), a = x - .5 * (row & 1), u = a - Math.round(a), v = z - row * .75; return Math.sqrt(cl(1 - (u * u + v * v) / .105)); }, x => fold(x), (x, z) => fold(x + .32 * Math.sin(z * 1.75))];
     const SPOT = [[-3.95, -4.1], [3.95, -4.1], [-3.95, 4.1], [3.95, 4.1]], NX = 88, NZ = 70, SX = 6.6, SZ = 7.2;
     const sheets = DESIGNS.map((f, n) => {
-      const v = [], P = (i, j) => { const x = (i / NX - .5) * SX, z = (j / NZ - .5) * SZ, edge = Math.abs(x) > 3.05 || Math.abs(z) > 3.4; return [x, edge ? 0 : Math.max(wall(x), Math.abs(x) < .3 ? 0 : f(x, z + .001)) * .5, z]; };
+      const v = [], P = (i, j) => { const x = (i / NX - .5) * SX, z = (j / NZ - .5) * SZ, edge = Math.abs(x) > 3.05 || Math.abs(z) > 3.4; return [x, edge ? 0 : f(x, z + .001) * .5, z]; };
       for (let i = 0; i < NX; i++) for (let j = 0; j < NZ; j++) { const a = P(i, j), b = P(i + 1, j), c = P(i + 1, j + 1), d = P(i, j + 1); v.push(...a, ...d, ...c, ...a, ...c, ...b); }
       const [x, z] = SPOT[n]; box(7.1, .5, 7.7, orange, x, -.05, z, g); const geo = solid(v), nn = geo.attributes.normal; for (let i = 0; i < nn.count; i++) nn.setY(i, nn.getY(i) * .3); // steeper shading, so shallow relief still reads
       return add(geo, alu, x, .24, z, g);
@@ -297,20 +296,23 @@
 
   // ---------- Inverter V2 cold plate, from the CAD model: 10 mm = 1 unit. It assembles, turns over and goes on test ----------
   {
-    const g = model('v2plate'), M = (c, o) => mat(c, 'none', o), alu = M('#c3cdf0'), alu2 = M('#aab6e0'), fin = M('#dfe6ff', { glow: .15 }), brass = M('#d9b44a'), petg = M('#4f94c4'), P = makePlate(), amp = { value: 0 }, hot = { value: 0 };
+    const g = model('v2plate'), M = (c, o) => mat(c, 'none', o), alu = M('#c3cdf0'), alu2 = M('#aab6e0'), fin = M('#dfe6ff', { glow: .15 }), brass = M('#d9b44a'), petg = M('#4f94c4'), P = makePlate(44, 26, { straight: true }), amp = { value: 0 }, hot = { value: 0 };
     const data = new Uint8Array(P.NX * P.NZ * 4), map = new T.DataTexture(data, P.NZ, P.NX, T.RGBAFormat), all = new T.Group(); g.add(all);
     // both halves are the same pressed pan with a flat flange
     const pan = (m, floor) => { const k = new T.Group(); all.add(k); box(11.8, .14, 6.8, floor, 0, .07, 0, k); [1, -1].forEach(s => { box(11.8, .36, .14, m, 0, .2, s * 3.33, k); box(.14, .36, 6.8, m, s * 5.83, .2, 0, k); box(13, .13, .66, m, 0, .33, s * 3.67, k); box(.66, .13, 8, m, s * 6.17, .33, 0, k); }); return k; };
     const floor = M('#aab6e0', { heat: 3, amp, map: { value: map }, rect: [6.5, -4, -13, 8] }); pan(alu2, floor); const lid = pan(alu, alu); lid.rotation.x = Math.PI;
-    // one stamping: two fins of three waves and twelve offset strips, with the dividing wall folded in between them
-    const v = [], h = .25, wall = [[-.146, h], [-.094, -h], [.094, -h], [.146, h]], line = (top, a, b) => strip(v, top, top.map(p => [p[0], p[1] - .06]), a, b);
-    for (let r = 0; r < 12; r++) { const top = [[-3.17, h]], half = c0 => [-1, 0, 1].forEach(c => { const x = c0 + c + (r % 2 ? .125 : -.125); top.push([x - .276, h], [x - .224, -h], [x + .224, -h], [x + .276, h]); }); half(-1.67); top.push(...wall); half(1.67); top.push([3.17, h]); line(top, -3.6 + r * .6 + .02, -3 + r * .6 - .02); }
-    line([[-.3, h], ...wall, [.3, h]], -5.6, -3.6); // the wall runs on between the two ports
+    // one stamping over the whole floor: seven waves across, nineteen offset strips from end to end
+    const v = [], h = .25; for (let r = 0; r < 19; r++) { const top = [[-3.23, h]]; for (let c = -3; c <= 3; c++) { const x = c * .93 + (r % 2 ? .125 : -.125); top.push([x - .276, h], [x - .224, -h], [x + .224, -h], [x + .276, h]); } top.push([3.23, h]); strip(v, top, top.map(p => [p[0], p[1] - .06]), -5.7 + r * .6 + .02, -5.1 + r * .6 - .02); }
     const fins = add(solid(v), fin, 0, 0, 0, all); fins.rotation.y = Math.PI / 2;
-    const ports = new T.Group(); all.add(ports); box(3.8, .95, 7.4, brass, -4.6, .47, 0, ports); [1.67, -1.67].forEach(z => cyl(1.2, .06, M('#2b3263'), -4.6, .96, z, ports, 'y', 16));
-    const elbow = new T.Group(); all.add(elbow); box(3.8, .75, 7.4, petg, -4.6, .4, 0, elbow); box(1.1, 2, 3.4, petg, -4.6, 1.5, 0, elbow); [1.67, -1.67].forEach(z => { tube([[-4.6, .6, z], [-4.6, 1.8, z], [-5, 2.5, z], [-5.9, 2.7, z], [-7.4, 2.7, z]], 1.05, petg, elbow, false, 12); cyl(.95, 2.4, petg, -8.4, 2.7, z, elbow, 'x', 12); [-8, -8.7, -9.3].forEach(x => cyl(1.07, .2, petg, x, 2.7, z, elbow, 'x', 12)); [-1.4, 1.4].forEach(x => { cyl(.35, .3, M('#eef1ff'), -4.6 + x, .9, z * 1.9, elbow, 'y', 6); }); });
-    // hoses push over the elbow's barbs and are clamped; hoses, heaters and supply appear once the plate is on test, with the heat face up
-    const test = new T.Group(); g.add(test); [[-1, 2], [1, 3]].forEach(([s, f]) => { const z = s * 1.67, y = -4.46; cyl(1.34, .34, M('#eef1ff'), -8.35, y, z, test, 'x', 14); tube([[-7.75, y, z], [-8.6, y, z], [-9.6, y, z], [-10.6, y, z], [-11.8, y - .15, z * 1.05], [-13.4, y - .7, z * 1.2], [-15, y - 1.6, z * 1.4]], 1.2, M('#fff', { flow: f }), test, false, 12); });
+    // one port at each end: water in at -x, out at +x
+    const ports = new T.Group(), elbow = new T.Group(), ENDS = [-1, 1], PX = 4.7; all.add(ports, elbow);
+    ENDS.forEach(s => {
+      box(2.9, .95, 4.6, brass, s * PX, .47, 0, ports); cyl(1.2, .06, M('#2b3263'), s * PX, .96, 0, ports, 'y', 16);
+      box(2.9, .75, 4.6, petg, s * PX, .4, 0, elbow); tube([[PX, .6], [PX, 1.8], [PX + .4, 2.5], [PX + 1.3, 2.7], [PX + 2.8, 2.7]].map(([x, y]) => [s * x, y, 0]), 1.05, petg, elbow, false, 12);
+      cyl(.95, 2.4, petg, s * (PX + 3.8), 2.7, 0, elbow, 'x', 12); [3.4, 4.1, 4.7].forEach(x => cyl(1.07, .2, petg, s * (PX + x), 2.7, 0, elbow, 'x', 12)); [-1, 1].forEach(a => [-1, 1].forEach(b => cyl(.26, .3, M('#eef1ff'), s * PX + a * 1.1, .9, b * 1.85, elbow, 'y', 6)));
+    });
+    // hoses push over the barbs and are clamped; hoses, heaters and supply appear once the plate is on test, with the heat face up
+    const test = new T.Group(); g.add(test); ENDS.forEach(s => { const y = -4.46; cyl(1.34, .34, M('#eef1ff'), s * 8.45, y, 0, test, 'x', 14); tube([[7.85, 0], [8.7, 0], [9.7, 0], [10.7, 0], [11.9, -.15], [13.5, -.7], [15.1, -1.6]].map(([x, d]) => [s * x, y + d, 0]), 1.2, M('#fff', { flow: s < 0 ? 2 : 3 }), test, false, 12); });
     const rig = new T.Group(); test.add(rig); rig.scale.setScalar(2.15); heaters(rig, 2.9, 1.75, hot);
     // the IGBT module that replaces the resistors: metal base, white housing, power tabs on both long sides, gate pins
     const igbt = new T.Group(); test.add(igbt); const tab = M('#e8925a'), white = M('#eef1ff'), nickel = M('#aab3dc'), ink = M('#232a52');
@@ -325,11 +327,11 @@
       return { on, turn };
     };
     const shown = (a, b, at) => () => clock >= a && clock < b ? at() : null;
-    spots.v2 = { v2fin: shown(.8, 3.2, () => [1, fins.position.y + LIFT + .3, 1.6]), v2lid: shown(2.6, 5.4, () => [4, lid.position.y + LIFT + .1, -2]), v2port: shown(4.5, 5.6, () => [-4.8, elbow.position.y + LIFT + 1.2, 1.7]), v2igbt: shown(21, 99, () => [4.2, 2.4, 1.6]), v2res: shown(8, 17.8, () => [3.7, 1.7, 1.7]), v2psu: shown(8, 17.8, () => [-.3, 1.4, -7]), v2in: shown(8, 99, () => [-10.2, -2.5, -1.7]), v2out: shown(8, 99, () => [-10.2, -3.2, 2.6]) };
+    spots.v2 = { v2fin: shown(.8, 3.2, () => [1, fins.position.y + LIFT + .3, 1.6]), v2lid: shown(2.6, 5.4, () => [1, lid.position.y + LIFT + .1, -1.6]), v2port: shown(4.5, 5.6, () => [-PX, elbow.position.y + LIFT + 1.2, .6]), v2igbt: shown(21, 99, () => [4.2, 2.4, 1.6]), v2res: shown(8, 17.8, () => [3.7, 1.7, 1.7]), v2psu: shown(8, 17.8, () => [-.3, 1.4, -7]), v2in: shown(8, 99, () => [-10.2, -2.5, .4]), v2out: shown(8, 99, () => [10.2, -2.5, .4]) };
     loops.v2plate = (t, dt) => {
       clock = Math.min(END, clock + dt); pose(clock); const heat = clock > 8.2 && clock < 16; P.step(clock > 8.2 ? dt * .055 : 0, heat ? 1 : 0); let m = 0;
-      for (let k = 0; k < P.T.length; k++) { const v = P.T[k] / .298; if (v > m) m = v; data[k * 4] = Math.min(255, v * 255); data[k * 4 + 3] = 255; } map.needsUpdate = true; hot.value = m;
-      return clock < 2.6 ? 'Stamped part goes into the pan' : clock < 4.4 ? 'Lid and port plate close it' : clock < 5.4 ? 'Twin elbow bolts on' : clock < 8.2 ? 'Heat face turned up for testing' : heat ? (m < .93 ? 'Heaters on, plate warming' : 'Steady state') : clock < 17.8 ? 'Heaters off, cooling' : clock < 19.6 ? 'Test done, resistors come off' : 'IGBT module goes on the cold plate';
+      for (let k = 0; k < P.T.length; k++) { const v = P.T[k] / .29; if (v > m) m = v; data[k * 4] = Math.min(255, v * 255); data[k * 4 + 3] = 255; } map.needsUpdate = true; hot.value = m;
+      return clock < 2.6 ? 'Stamped part goes into the pan' : clock < 4.4 ? 'Lid and ports close it' : clock < 5.4 ? 'Inlet and outlet at opposite ends' : clock < 8.2 ? 'Heat face turned up for testing' : heat ? (m < .93 ? 'Heaters on, plate warming' : 'Steady state') : clock < 17.8 ? 'Heaters off, cooling' : clock < 19.6 ? 'Test done, resistors come off' : 'IGBT module goes on the cold plate';
     };
     loops.v2plate.restart = () => { clock = 0; P.T.fill(0); }; loops.v2plate.settle = () => { P.step(.5, 1); clock = 14; };
   }
@@ -475,10 +477,10 @@
     inverter: { at: [-9.95, 3.3, .1], yaw: -.95, pitch: .92, dist: 10.4, slice: [1.3, .345, 1], tags: [['Cold plate channels', [-10.12, 3.34, -1.6], 3, 80], ['Capacitors', [-9.28, 3.95, .08], 3, 8], ['HV Distribution board', [-9.7, 3.72, 1.25], 97, 8], ['IGBT module', [-10.4, 3.6, -.12], 97, 80]] },
     cptest: { at: [.7, 0, -.5], yaw: .5, pitch: .78, dist: 15.6, heat: 1, tags: [['Power supply', [-.2, .5, -3.3], 3, 8], ['Six resistors', [-1.56, .6, .7], 3, 80], ['Water in', [4.6, -.5, -1.2], 97, 8], ['Water out', [4.6, -.5, 1.2], 97, 80]] },
     v2geo: { at: [0, .8, 0], yaw: .5, pitch: .82, dist: 36, tags: [['Offset strips', 'geo0', 3, 8], ['Dimples', 'geo1', 97, 8], ['Straight channels', 'geo2', 3, 80], ['Wavy channels', 'geo3', 97, 80]] },
-    v2plate: { at: [-2, -2.6, 0], yaw: -.42, pitch: .56, dist: 32.5, heat: 1, tags: [['Stamped part', 'v2fin', 3, 8], ['Pressed lid', 'v2lid', 97, 8], ['Bolt-on ports', 'v2port', 3, 80], ['Six resistors', 'v2res', 97, 8], ['IGBT module', 'v2igbt', 97, 8], ['Water in', 'v2in', 3, 8]] },
+    v2plate: { at: [0, -2.6, 0], yaw: -.42, pitch: .56, dist: 32.5, heat: 1, tags: [['Stamped part', 'v2fin', 3, 8], ['Pressed lid', 'v2lid', 97, 8], ['Bolt-on ports', 'v2port', 3, 80], ['Six resistors', 'v2res', 97, 8], ['IGBT module', 'v2igbt', 97, 8], ['Water in', 'v2in', 3, 8], ['Water out', 'v2out', 97, 56]] },
     battery: { at: [-5.7, 2.1, 0], yaw: -.72, pitch: .62, dist: 15.8, slice: [2.7, -2.2, .31], tags: [['U brackets, bolted down', [-9.3, 1.3, .62], 3, 80], ['Aluminum plate', [-6.4, 3.9, -.6], 3, 8], ['BMS and interface boards', [-3.2, 3.2, -.9], 97, 8], ['Cells, 144s4p', [-4.7, 1.75, 1.15], 97, 80]] },
     harness: { at: [.9, 2.3, 0], yaw: .85, pitch: .6, dist: 39, tags: [['Rear right', [-5.4, 4.1, 2.4], 3, 80], ['Rear left', [-8.2, 4, -2.4], 3, 8], ['Front left', [7, 1.7, -1.6], 97, 8], ['Front right', [6.4, 1.6, 1.75], 97, 80]] },
-    findie: { at: [0, 3.9, 1.5], yaw: .34, pitch: .3, dist: 24, slice: [7.6, -3, .41], tags: [['Tooth bars', 'bar', 3, 8], ['Offset strip die', [-4.4, 1.5, 3.25], 3, 80], ['Punch plate', 'punch', 97, 8], ['Aluminum foil', 'foil', 97, 80]] },
+    findie: { at: [0, 3.7, 1.9], yaw: .34, pitch: .3, dist: 28.5, slice: [9.7, -3, .343], tags: [['Tooth bars', 'bar', 3, 8], ['Offset strip die', [-4.4, 1.5, 5.34], 3, 80], ['Punch plate', 'punch', 97, 8], ['Aluminum foil', 'foil', 97, 80]] },
     thermal: { at: [.3, -.1, -.4], yaw: .42, pitch: .46, dist: 19, tags: [['Plastic coolant manifold', [-2.6, 1.2, -1.2], 3, 8], ['Compressor', [-2.2, -.2, 2.1], 3, 80], ['Valve actuators', [2.5, 1.7, -2.3], 97, 8], ['Coolant ports', [4.9, -.3, -1.4], 97, 80]] },
     enedym: { at: [-.9, .1, 0], yaw: .5, pitch: .62, dist: 29.5, tags: [['Radiator', [-8.6, 1.6, .6], 3, 8], ['Coolant along the battery', [-5, .5, 2.7], 3, 80], ['HV distribution box', [-2.8, 2.2, -.4], 97, 8], ['Motors and inverters', [5, .6, 1.5], 97, 80]] },
     tesla: { at: [0, 3.1, 0], yaw: .6, pitch: .3, dist: 30, tags: [] },
@@ -492,7 +494,7 @@
   let seq = null, phase = 0, phaseT = 0, heldUntil = 0, closing = 0;
   let shown = false, drag = null, sel = null, last = 0, seen = true, raf = 0, side = 1, slice = 0, sliceTo = 0;
   const now = { at: V(0, 0, 0), yaw: 0, pitch: 0, dist: 20 }, want = { yaw: 0, pitch: 0 };
-  const follow = { bar: () => [-1, 3.4 + (spots.bar ? spots.bar() : 0), 3], punch: () => [3.8, spots.punch(), 3.3], foil: () => [4.6, spots.foil(), 3.3], ...spots.v2, ...spots.geo }; // a label is hidden while its function returns null
+  const follow = { bar: () => [-1, 3.4 + (spots.bar ? spots.bar() : 0), 5], punch: () => [3.8, spots.punch(), 5.3], foil: () => [4.6, spots.foil(), 5.3], ...spots.v2, ...spots.geo }; // a label is hidden while its function returns null
   // labels that move with an animation
   const slider = $('slice'), stateBox = $('state'), tagBox = $('tags'), ns = 'http://www.w3.org/2000/svg';
   const wrapPi = a => Math.atan2(Math.sin(a), Math.cos(a)), k3 = V(0, 0, 0);
@@ -540,9 +542,10 @@
     tagBox.replaceChildren(); tags = []; if (!sel) return; const list = VIEWS[sel].tags;
     const svg = tagBox.appendChild(document.createElementNS(ns, 'svg')), W = stage.clientWidth, H = stage.clientHeight;
     list.forEach(([text, p, x, y]) => {
-      const s = tagBox.appendChild(document.createElement('span')); s.textContent = text; s.style[x < 50 ? 'left' : 'right'] = '12px'; s.style[y < 50 ? 'top' : 'bottom'] = '12px';
+      const low = y > 75 ? 12 : 124; // labels at 50 to 75 sit above the comparison bars
+      const s = tagBox.appendChild(document.createElement('span')); s.textContent = text; s.style[x < 50 ? 'left' : 'right'] = '12px'; s.style[y < 50 ? 'top' : 'bottom'] = (y < 50 ? 12 : low) + 'px';
       const line = svg.appendChild(document.createElementNS(ns, 'polyline')), dot = svg.appendChild(document.createElementNS(ns, 'rect')); dot.setAttribute('width', 6); dot.setAttribute('height', 6);
-      tags.push({ p, el: s, line, dot, box: { x: x < 50 ? 12 + s.offsetWidth : W - 12 - s.offsetWidth, y: y < 50 ? 12 + s.offsetHeight / 2 : H - 12 - s.offsetHeight / 2 } });
+      tags.push({ p, el: s, line, dot, box: { x: x < 50 ? 12 + s.offsetWidth : W - 12 - s.offsetWidth, y: y < 50 ? 12 + s.offsetHeight / 2 : H - low - s.offsetHeight / 2 } });
     });
   };
 
